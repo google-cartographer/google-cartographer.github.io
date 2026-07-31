@@ -1,6 +1,14 @@
 # Cartographer Documentation
 
-Welcome to the Cartographer documentation. This documentation covers the core Cartographer SLAM library and its ROS 2 integration.
+Welcome! This site contains unofficial, 3rd-party, LLM-generated documentation for the [cartographer_ros](https://github.com/ros2/cartographer_ros) repository and its main dependency. This "documentation" covers the core Cartographer SLAM library and its ROS 2 integration.
+
+A few quick notes to get started:
+
+1. A few artefacts from the generation process may remain. If you see any relative paths pointing to "CARTOGRAPHER/" you may read them as if "CARTOGRAPHER/" were replaced by "https://github.com/ros2/"
+
+2. If you are in any way affiliated with ROS or the actual people developing or maintaining Cartographer and you want control of this site (or just want me to take it down), I would be _more_ than happy to give it to you! Send an email to google.cartographer [AT] atomicmail.io and we can exchange PGP keys.
+
+3. Contributions of all kinds (restructuring, edits, corrects, etc.) are very very welcome. You can create a pull request [here](https://github.com/google-cartographer/google-cartographer.github.io/compare).
 
 ## Repositories
 
