@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+
+<html lang="en" data-content_root="../../">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>CMakeLists.txt &#8212; Project name not set  documentation</title>
+    <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=5ecbeea2" />
+    <link rel="stylesheet" type="text/css" href="../../_static/basic.css?v=b08954a9" />
+    <link rel="stylesheet" type="text/css" href="../../_static/alabaster.css?v=27fed22d" />
+    <script src="../../_static/documentation_options.js?v=5929fcd5"></script>
+    <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" />
+    <link rel="next" title="package.xml" href="package.xml.html" />
+    <link rel="prev" title="Quickstart" href="quickstart.html" />
+   
+  <link rel="stylesheet" href="../../_static/custom.css" type="text/css" />
+  
+
+  
+  
+
+  </head><body>
+  
+
+    <div class="document">
+      <div class="documentwrapper">
+        <div class="bodywrapper">
+          
+
+          <div class="body" role="main">
+            
+  <section id="cmakelists-txt">
+<h1>CMakeLists.txt<a class="headerlink" href="#cmakelists-txt" title="Link to this heading">¶</a></h1>
+<p>The top-level <code class="docutils literal notranslate"><span class="pre">CMakeLists.txt</span></code> defines how <code class="docutils literal notranslate"><span class="pre">cartographer_ros</span></code> is built as a
+ROS 2 <code class="docutils literal notranslate"><span class="pre">ament_cmake</span></code> package. It declares the C++ libraries, node executables,
+test targets, and the installation rules for the configuration, launch, and
+URDF files shipped with the package.</p>
+<section id="package-setup">
+<h2>Package Setup<a class="headerlink" href="#package-setup" title="Link to this heading">¶</a></h2>
+<p>The file starts with the standard ROS 2 boilerplate:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">cmake_minimum_required(VERSION</span> <span class="pre">3.5)</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">project(cartographer_ros)</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">set(CMAKE_CXX_STANDARD</span> <span class="pre">17)</span></code> — the package uses C++17.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">find_package(ament_cmake</span> <span class="pre">REQUIRED)</span></code></p></li>
+</ul>
+</section>
+<section id="dependencies">
+<h2>Dependencies<a class="headerlink" href="#dependencies" title="Link to this heading">¶</a></h2>
+<p>The file locates all external dependencies with <code class="docutils literal notranslate"><span class="pre">find_package</span></code>:</p>
+<ul class="simple">
+<li><p><strong>ROS 2 message packages</strong>: <code class="docutils literal notranslate"><span class="pre">rclcpp</span></code>, <code class="docutils literal notranslate"><span class="pre">geometry_msgs</span></code>, <code class="docutils literal notranslate"><span class="pre">nav_msgs</span></code>,
+<code class="docutils literal notranslate"><span class="pre">sensor_msgs</span></code>, <code class="docutils literal notranslate"><span class="pre">tf2</span></code>, <code class="docutils literal notranslate"><span class="pre">tf2_ros</span></code>, <code class="docutils literal notranslate"><span class="pre">tf2_eigen</span></code>, <code class="docutils literal notranslate"><span class="pre">visualization_msgs</span></code>,
+<code class="docutils literal notranslate"><span class="pre">rosbag2_cpp</span></code>, and <code class="docutils literal notranslate"><span class="pre">rclcpp_lifecycle</span></code>.</p></li>
+<li><p><strong>Cartographer message package</strong>: <code class="docutils literal notranslate"><span class="pre">cartographer_ros_msgs</span></code> (defines the
+custom messages used by the nodes).</p></li>
+<li><p><strong>Cartographer library</strong>: <code class="docutils literal notranslate"><span class="pre">cartographer</span></code> (the SLAM library itself).</p></li>
+<li><p><strong>System libraries</strong>: <code class="docutils literal notranslate"><span class="pre">PCL</span></code>, <code class="docutils literal notranslate"><span class="pre">gflags</span></code>, <code class="docutils literal notranslate"><span class="pre">glog</span></code>, <code class="docutils literal notranslate"><span class="pre">Eigen3</span></code>, <code class="docutils literal notranslate"><span class="pre">Protobuf</span></code>.</p></li>
+</ul>
+</section>
+<section id="libraries-and-executables">
+<h2>Libraries and Executables<a class="headerlink" href="#libraries-and-executables" title="Link to this heading">¶</a></h2>
+<p>The build defines these executables, each linked against the Cartographer
+library and the appropriate ROS 2 dependencies:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">cartographer_node</span></code> — from <code class="docutils literal notranslate"><span class="pre">src/node_main.cpp</span></code>; the online SLAM node.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">cartographer_offline_node</span></code> — from <code class="docutils literal notranslate"><span class="pre">src/offline_node_main.cpp</span></code>; processes
+bag files offline.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">cartographer_occupancy_grid_node</span></code> — from
+<code class="docutils literal notranslate"><span class="pre">src/occupancy_grid_node_main.cpp</span></code>; publishes a 2D occupancy grid.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">cartographer_assets_writer</span></code> — from <code class="docutils literal notranslate"><span class="pre">src/assets_writer_main.cpp</span></code>; converts
+a pose graph to assets.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">cartographer_pbstream_map_publisher</span></code> — from
+<code class="docutils literal notranslate"><span class="pre">src/pbstream_map_publisher_main.cpp</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">cartographer_pbstream_to_ros_map</span></code> — from
+<code class="docutils literal notranslate"><span class="pre">src/pbstream_to_ros_map_main.cpp</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">cartographer_rosbag_validate</span></code> — from <code class="docutils literal notranslate"><span class="pre">src/rosbag_validate_main.cpp</span></code>.</p></li>
+</ul>
+<p>The core shared code is compiled into object libraries (one per logical
+module) that the executables link against. These modules map to the header
+and source pairs described in the file-by-file documentation:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">node</span></code> — <code class="docutils literal notranslate"><span class="pre">src/node.cpp</span></code> + <code class="docutils literal notranslate"><span class="pre">include/cartographer_ros/node.h</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">map_builder_bridge</span></code> — <code class="docutils literal notranslate"><span class="pre">src/map_builder_bridge.cpp</span></code> + header</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">sensor_bridge</span></code> — <code class="docutils literal notranslate"><span class="pre">src/sensor_bridge.cpp</span></code> + header</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">tf_bridge</span></code> — <code class="docutils literal notranslate"><span class="pre">src/tf_bridge.cpp</span></code> + header</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">msg_conversion</span></code> — <code class="docutils literal notranslate"><span class="pre">src/msg_conversion.cpp</span></code> + header</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">time_conversion</span></code> — <code class="docutils literal notranslate"><span class="pre">src/time_conversion.cpp</span></code> + header</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">offline_node</span></code> — <code class="docutils literal notranslate"><span class="pre">src/offline_node.cpp</span></code> + header</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">assets_writer</span></code> — <code class="docutils literal notranslate"><span class="pre">src/assets_writer.cpp</span></code> + header</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">ros_map</span></code>, <code class="docutils literal notranslate"><span class="pre">submap</span></code>, <code class="docutils literal notranslate"><span class="pre">playable_bag</span></code>, <code class="docutils literal notranslate"><span class="pre">urdf_reader</span></code>, <code class="docutils literal notranslate"><span class="pre">node_options</span></code>,
+<code class="docutils literal notranslate"><span class="pre">trajectory_options</span></code>, <code class="docutils literal notranslate"><span class="pre">node_constants</span></code>, <code class="docutils literal notranslate"><span class="pre">ros_log_sink</span></code>,
+<code class="docutils literal notranslate"><span class="pre">ros_map_writing_points_processor</span></code>, and the <code class="docutils literal notranslate"><span class="pre">metrics</span></code> module.</p></li>
+</ul>
+</section>
+<section id="tests">
+<h2>Tests<a class="headerlink" href="#tests" title="Link to this heading">¶</a></h2>
+<p>Unit tests are declared for the conversion helpers and the metrics family
+factory. Tests that require Google’s <code class="docutils literal notranslate"><span class="pre">gtest</span></code> and <code class="docutils literal notranslate"><span class="pre">gmock</span></code> libraries are only
+enabled when those libraries are found:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">configuration_files_test</span></code> — checks that every Lua configuration file
+loads and that required options are present.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">msg_conversion_test</span></code> — checks the ROS/Cartographer message conversions.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">time_conversion_test</span></code> — checks the time conversion helpers.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">metrics_test</span></code> — checks the metrics <code class="docutils literal notranslate"><span class="pre">FamilyFactory</span></code> and histogram behavior.</p></li>
+</ul>
+</section>
+<section id="installation">
+<h2>Installation<a class="headerlink" href="#installation" title="Link to this heading">¶</a></h2>
+<p>The file installs the generated executables and headers, and installs the
+runtime data:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">configuration_files/</span></code> — Lua configs and RViz configs.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">launch/</span></code> — launch files.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">urdf/</span></code> — robot model files.</p></li>
+</ul>
+<p>This lets ROS 2 tools such as <code class="docutils literal notranslate"><span class="pre">FindPackageShare('cartographer_ros')</span></code> locate
+these files at runtime, which the launch files rely on to resolve paths.</p>
+</section>
+</section>
+
+
+          </div>
+          
+        </div>
+      </div>
+      <div class="sphinxsidebar" role="navigation" aria-label="Main">
+        <div class="sphinxsidebarwrapper">
+<h1 class="logo"><a href="../../index.html">Project name not set</a></h1>
+
+
+
+
+
+
+
+
+
+<search id="searchbox" style="display: none" role="search">
+    <div class="searchformwrapper">
+    <form class="search" action="../../search.html" method="get">
+      <input type="text" name="q" aria-labelledby="searchlabel" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Search"/>
+      <input type="submit" value="Go" />
+    </form>
+    </div>
+</search>
+<script>document.getElementById('searchbox').style.display = "block"</script><h3>Navigation</h3>
+<p class="caption" role="heading"><span class="caption-text">Repositories</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../../cartographer/overview.html">Cartographer Overview</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="overview.html">cartographer_ros</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="overview.html#purpose">Purpose</a></li>
+<li class="toctree-l2"><a class="reference internal" href="overview.html#components">Components</a></li>
+<li class="toctree-l2"><a class="reference internal" href="overview.html#repository-layout">Repository Layout</a></li>
+<li class="toctree-l2"><a class="reference internal" href="overview.html#cross-references">Cross-References</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="overview.html#contents">Contents</a></li>
+</ul>
+</li>
+</ul>
+
+<div class="relations">
+<h3>Related Topics</h3>
+<ul>
+  <li><a href="../../index.html">Documentation overview</a><ul>
+  <li><a href="overview.html">cartographer_ros</a><ul>
+      <li>Previous: <a href="quickstart.html" title="previous chapter">Quickstart</a></li>
+      <li>Next: <a href="package.xml.html" title="next chapter">package.xml</a></li>
+  </ul></li>
+  </ul></li>
+</ul>
+</div>
+
+
+
+
+
+
+
+
+        </div>
+      </div>
+      <div class="clearer"></div>
+    </div>
+    <div class="footer">
+      &#169;.
+      
+      |
+      Powered by <a href="https://www.sphinx-doc.org/">Sphinx 9.1.0</a>
+      &amp; <a href="https://alabaster.readthedocs.io">Alabaster 1.0.0</a>
+      
+      |
+      <a href="../../_sources/cartographer_ros/cartographer_ros/CMakeLists.txt.md.txt"
+          rel="nofollow">Page source</a>
+    </div>
+
+    
+
+    
+  </body>
+</html>

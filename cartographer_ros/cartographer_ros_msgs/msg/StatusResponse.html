@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+
+<html lang="en" data-content_root="../../../">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>StatusResponse.msg &#8212; Project name not set  documentation</title>
+    <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=5ecbeea2" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/basic.css?v=b08954a9" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/alabaster.css?v=27fed22d" />
+    <script src="../../../_static/documentation_options.js?v=5929fcd5"></script>
+    <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <link rel="index" title="Index" href="../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../search.html" />
+    <link rel="next" title="SubmapEntry.msg" href="SubmapEntry.html" />
+    <link rel="prev" title="StatusCode.msg" href="StatusCode.html" />
+   
+  <link rel="stylesheet" href="../../../_static/custom.css" type="text/css" />
+  
+
+  
+  
+
+  </head><body>
+  
+
+    <div class="document">
+      <div class="documentwrapper">
+        <div class="bodywrapper">
+          
+
+          <div class="body" role="main">
+            
+  <section id="statusresponse-msg">
+<h1>StatusResponse.msg<a class="headerlink" href="#statusresponse-msg" title="Link to this heading">¶</a></h1>
+<section id="overview">
+<h2>Overview<a class="headerlink" href="#overview" title="Link to this heading">¶</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">StatusResponse.msg</span></code> is a common message type used to indicate the outcome of a service call. It pairs a numeric code (from <code class="docutils literal notranslate"><span class="pre">StatusCode.msg</span></code>) with a human-readable message.</p>
+</section>
+<section id="fields">
+<h2>Fields<a class="headerlink" href="#fields" title="Link to this heading">¶</a></h2>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Field</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">code</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">uint8</span></code></p></td>
+<td><p>One of the status codes defined in <code class="docutils literal notranslate"><span class="pre">StatusCode.msg</span></code>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">message</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">string</span></code></p></td>
+<td><p>A human-readable description of the outcome.</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="usage">
+<h2>Usage<a class="headerlink" href="#usage" title="Link to this heading">¶</a></h2>
+<ul class="simple">
+<li><p>Most service definitions in this package return a <code class="docutils literal notranslate"><span class="pre">StatusResponse</span></code> as part of their response, allowing callers to check success uniformly.</p></li>
+<li><p>A call is successful when <code class="docutils literal notranslate"><span class="pre">code</span></code> equals <code class="docutils literal notranslate"><span class="pre">StatusCode.OK</span></code> (<code class="docutils literal notranslate"><span class="pre">0</span></code>); otherwise <code class="docutils literal notranslate"><span class="pre">message</span></code> usually carries an explanation.</p></li>
+</ul>
+</section>
+</section>
+
+
+          </div>
+          
+        </div>
+      </div>
+      <div class="sphinxsidebar" role="navigation" aria-label="Main">
+        <div class="sphinxsidebarwrapper">
+<h1 class="logo"><a href="../../../index.html">Project name not set</a></h1>
+
+
+
+
+
+
+
+
+
+<search id="searchbox" style="display: none" role="search">
+    <div class="searchformwrapper">
+    <form class="search" action="../../../search.html" method="get">
+      <input type="text" name="q" aria-labelledby="searchlabel" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Search"/>
+      <input type="submit" value="Go" />
+    </form>
+    </div>
+</search>
+<script>document.getElementById('searchbox').style.display = "block"</script><h3>Navigation</h3>
+<p class="caption" role="heading"><span class="caption-text">Repositories</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../../../cartographer/overview.html">Cartographer Overview</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../../cartographer_ros/overview.html">cartographer_ros</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../../cartographer_ros/overview.html#purpose">Purpose</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../cartographer_ros/overview.html#components">Components</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../cartographer_ros/overview.html#repository-layout">Repository Layout</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../cartographer_ros/overview.html#cross-references">Cross-References</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="../../cartographer_ros/overview.html#contents">Contents</a></li>
+</ul>
+</li>
+</ul>
+
+<div class="relations">
+<h3>Related Topics</h3>
+<ul>
+  <li><a href="../../../index.html">Documentation overview</a><ul>
+  <li><a href="../../cartographer_ros/overview.html">cartographer_ros</a><ul>
+  <li><a href="../index.html">cartographer_ros_msgs</a><ul>
+  <li><a href="index.html">msg/</a><ul>
+      <li>Previous: <a href="StatusCode.html" title="previous chapter">StatusCode.msg</a></li>
+      <li>Next: <a href="SubmapEntry.html" title="next chapter">SubmapEntry.msg</a></li>
+  </ul></li>
+  </ul></li>
+  </ul></li>
+  </ul></li>
+</ul>
+</div>
+
+
+
+
+
+
+
+
+        </div>
+      </div>
+      <div class="clearer"></div>
+    </div>
+    <div class="footer">
+      &#169;.
+      
+      |
+      Powered by <a href="https://www.sphinx-doc.org/">Sphinx 9.1.0</a>
+      &amp; <a href="https://alabaster.readthedocs.io">Alabaster 1.0.0</a>
+      
+      |
+      <a href="../../../_sources/cartographer_ros/cartographer_ros_msgs/msg/StatusResponse.md.txt"
+          rel="nofollow">Page source</a>
+    </div>
+
+    
+
+    
+  </body>
+</html>

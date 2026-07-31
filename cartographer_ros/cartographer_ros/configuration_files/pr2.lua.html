@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+
+<html lang="en" data-content_root="../../../">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>configuration_files/pr2.lua &#8212; Project name not set  documentation</title>
+    <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=5ecbeea2" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/basic.css?v=b08954a9" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/alabaster.css?v=27fed22d" />
+    <script src="../../../_static/documentation_options.js?v=5929fcd5"></script>
+    <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <link rel="index" title="Index" href="../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../search.html" />
+    <link rel="next" title="configuration_files/revo_lds.lua" href="revo_lds.lua.html" />
+    <link rel="prev" title="configuration_files/mir-100-mapping.lua" href="mir-100-mapping.lua.html" />
+   
+  <link rel="stylesheet" href="../../../_static/custom.css" type="text/css" />
+  
+
+  
+  
+
+  </head><body>
+  
+
+    <div class="document">
+      <div class="documentwrapper">
+        <div class="bodywrapper">
+          
+
+          <div class="body" role="main">
+            
+  <section id="configuration-files-pr2-lua">
+<h1>configuration_files/pr2.lua<a class="headerlink" href="#configuration-files-pr2-lua" title="Link to this heading">¶</a></h1>
+<p><code class="docutils literal notranslate"><span class="pre">pr2.lua</span></code> is the SLAM configuration for the PR2 robot, used by the PR2 demo.</p>
+<section id="purpose">
+<h2>Purpose<a class="headerlink" href="#purpose" title="Link to this heading">¶</a></h2>
+<p>The PR2 uses a tilting 3D laser (the <code class="docutils literal notranslate"><span class="pre">laser_tilt_link</span></code> Hokuyo). This
+configuration runs 2D SLAM with the PR2’s laser and odometry, as shown in the
+classic Cartographer PR2 demo.</p>
+</section>
+<section id="structure">
+<h2>Structure<a class="headerlink" href="#structure" title="Link to this heading">¶</a></h2>
+<p>The file defines:</p>
+<ul class="simple">
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">map_builder</span></code></strong>: 2D trajectory builder enabled.</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">map_frame</span></code> / <code class="docutils literal notranslate"><span class="pre">tracking_frame</span></code> / <code class="docutils literal notranslate"><span class="pre">published_frame</span></code> / <code class="docutils literal notranslate"><span class="pre">odom_frame</span></code></strong>: the
+TF frames for the PR2 (<code class="docutils literal notranslate"><span class="pre">map</span></code>, <code class="docutils literal notranslate"><span class="pre">base_link</span></code>, <code class="docutils literal notranslate"><span class="pre">base_link</span></code>, <code class="docutils literal notranslate"><span class="pre">odom</span></code>).</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">trajectory_builder_2d</span></code></strong>: 2D options, including IMU handling.</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">pose_graph</span></code></strong>: pose-graph optimizer options.</p></li>
+</ul>
+</section>
+<section id="sensor-topics">
+<h2>Sensor Topics<a class="headerlink" href="#sensor-topics" title="Link to this heading">¶</a></h2>
+<p>The node options expect:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">num_laser_scans</span> <span class="pre">=</span> <span class="pre">1</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">imu_topic</span></code> — <code class="docutils literal notranslate"><span class="pre">/imu/data</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">odom_topic</span></code> — <code class="docutils literal notranslate"><span class="pre">/odom</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">scan_topic</span></code> — <code class="docutils literal notranslate"><span class="pre">/laser_tilt_scan</span></code> (remapped from the demo bag’s
+<code class="docutils literal notranslate"><span class="pre">horizontal_laser_2d</span></code>)</p></li>
+</ul>
+</section>
+<section id="usage">
+<h2>Usage<a class="headerlink" href="#usage" title="Link to this heading">¶</a></h2>
+<p>The <code class="docutils literal notranslate"><span class="pre">demo_pr2.launch</span></code> launch file (a legacy ROS 1 launch) starts the
+<code class="docutils literal notranslate"><span class="pre">cartographer_node</span></code> with this configuration, remaps <code class="docutils literal notranslate"><span class="pre">echoes</span></code> to
+<code class="docutils literal notranslate"><span class="pre">horizontal_laser_2d</span></code>, and plays the PR2 bag. The robot model is described by
+the PR2 URDF from the bag’s TF messages.</p>
+</section>
+</section>
+
+
+          </div>
+          
+        </div>
+      </div>
+      <div class="sphinxsidebar" role="navigation" aria-label="Main">
+        <div class="sphinxsidebarwrapper">
+<h1 class="logo"><a href="../../../index.html">Project name not set</a></h1>
+
+
+
+
+
+
+
+
+
+<search id="searchbox" style="display: none" role="search">
+    <div class="searchformwrapper">
+    <form class="search" action="../../../search.html" method="get">
+      <input type="text" name="q" aria-labelledby="searchlabel" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Search"/>
+      <input type="submit" value="Go" />
+    </form>
+    </div>
+</search>
+<script>document.getElementById('searchbox').style.display = "block"</script><h3>Navigation</h3>
+<p class="caption" role="heading"><span class="caption-text">Repositories</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../../../cartographer/overview.html">Cartographer Overview</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../overview.html">cartographer_ros</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../overview.html#purpose">Purpose</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../overview.html#components">Components</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../overview.html#repository-layout">Repository Layout</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../overview.html#cross-references">Cross-References</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="../overview.html#contents">Contents</a></li>
+</ul>
+</li>
+</ul>
+
+<div class="relations">
+<h3>Related Topics</h3>
+<ul>
+  <li><a href="../../../index.html">Documentation overview</a><ul>
+  <li><a href="../overview.html">cartographer_ros</a><ul>
+      <li>Previous: <a href="mir-100-mapping.lua.html" title="previous chapter">configuration_files/mir-100-mapping.lua</a></li>
+      <li>Next: <a href="revo_lds.lua.html" title="next chapter">configuration_files/revo_lds.lua</a></li>
+  </ul></li>
+  </ul></li>
+</ul>
+</div>
+
+
+
+
+
+
+
+
+        </div>
+      </div>
+      <div class="clearer"></div>
+    </div>
+    <div class="footer">
+      &#169;.
+      
+      |
+      Powered by <a href="https://www.sphinx-doc.org/">Sphinx 9.1.0</a>
+      &amp; <a href="https://alabaster.readthedocs.io">Alabaster 1.0.0</a>
+      
+      |
+      <a href="../../../_sources/cartographer_ros/cartographer_ros/configuration_files/pr2.lua.md.txt"
+          rel="nofollow">Page source</a>
+    </div>
+
+    
+
+    
+  </body>
+</html>

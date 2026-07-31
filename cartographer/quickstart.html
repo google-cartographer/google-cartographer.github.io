@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+
+<html lang="en" data-content_root="../">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>Quickstart &#8212; Project name not set  documentation</title>
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=5ecbeea2" />
+    <link rel="stylesheet" type="text/css" href="../_static/basic.css?v=b08954a9" />
+    <link rel="stylesheet" type="text/css" href="../_static/alabaster.css?v=27fed22d" />
+    <script src="../_static/documentation_options.js?v=5929fcd5"></script>
+    <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="cartographer/mapping/map_builder.h" href="mapping/map_builder.html" />
+    <link rel="prev" title="Cartographer Overview" href="overview.html" />
+   
+  <link rel="stylesheet" href="../_static/custom.css" type="text/css" />
+  
+
+  
+  
+
+  </head><body>
+  
+
+    <div class="document">
+      <div class="documentwrapper">
+        <div class="bodywrapper">
+          
+
+          <div class="body" role="main">
+            
+  <section id="quickstart">
+<h1>Quickstart<a class="headerlink" href="#quickstart" title="Link to this heading">¶</a></h1>
+<p>This guide walks through building Cartographer and running a basic SLAM example.</p>
+<section id="prerequisites">
+<h2>Prerequisites<a class="headerlink" href="#prerequisites" title="Link to this heading">¶</a></h2>
+<ul class="simple">
+<li><p><strong>C++14 compatible compiler</strong> (GCC 5.4+, Clang 3.9+)</p></li>
+<li><p><strong>CMake 3.5+</strong></p></li>
+<li><p><strong>Dependencies</strong>:</p>
+<ul>
+<li><p>Eigen 3.3+</p></li>
+<li><p>Google Test (for tests)</p></li>
+<li><p>Lua 5.3+</p></li>
+<li><p>Protocol Buffers 3.0+</p></li>
+<li><p>Ceres Solver 2.0+</p></li>
+<li><p>Abseil</p></li>
+<li><p>glog</p></li>
+<li><p>gflags</p></li>
+</ul>
+</li>
+</ul>
+<p>On Ubuntu 20.04+:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>sudo<span class="w"> </span>apt-get<span class="w"> </span>update
+sudo<span class="w"> </span>apt-get<span class="w"> </span>install<span class="w"> </span>-y<span class="w"> </span>cmake<span class="w"> </span>libeigen3-dev<span class="w"> </span>liblua5.3-dev<span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>libprotobuf-dev<span class="w"> </span>protobuf-compiler<span class="w"> </span>libceres-dev<span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>libabsl-dev<span class="w"> </span>libgoogle-glog-dev<span class="w"> </span>libgflags-dev<span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>ninja-build
+</pre></div>
+</div>
+</section>
+<section id="building">
+<h2>Building<a class="headerlink" href="#building" title="Link to this heading">¶</a></h2>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nb">cd</span><span class="w"> </span>/path/to/cartographer
+mkdir<span class="w"> </span>build<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nb">cd</span><span class="w"> </span>build
+cmake<span class="w"> </span>..<span class="w"> </span>-DCMAKE_BUILD_TYPE<span class="o">=</span>Release
+make<span class="w"> </span>-j<span class="k">$(</span>nproc<span class="k">)</span>
+</pre></div>
+</div>
+<p>To run tests:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>make<span class="w"> </span><span class="nb">test</span>
+</pre></div>
+</div>
+</section>
+<section id="running-slam">
+<h2>Running SLAM<a class="headerlink" href="#running-slam" title="Link to this heading">¶</a></h2>
+<p>Cartographer is a library — you typically use it via the ROS integration (<code class="docutils literal notranslate"><span class="pre">cartographer_ros</span></code>) or by writing a custom application. For a minimal example, see the <code class="docutils literal notranslate"><span class="pre">cartographer_ros</span></code> package which provides launch files for common sensor configurations.</p>
+<section id="using-configuration-files">
+<h3>Using Configuration Files<a class="headerlink" href="#using-configuration-files" title="Link to this heading">¶</a></h3>
+<p>Cartographer is configured via Lua files. A typical 2D SLAM setup:</p>
+<div class="highlight-lua notranslate"><div class="highlight"><pre><span></span><span class="c1">-- my_2d_slam.lua</span>
+<span class="nv">include</span><span class="w"> </span><span class="s2">&quot;trajectory_builder_2d.lua&quot;</span>
+
+<span class="nv">TRAJECTORY_BUILDER_2D</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="c1">-- Tune these for your sensor</span>
+<span class="w">  </span><span class="nv">min_range</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">0.1</span><span class="p">,</span>
+<span class="w">  </span><span class="nv">max_range</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">30.0</span><span class="p">,</span>
+<span class="w">  </span><span class="nv">voxel_filter_size</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">0.025</span><span class="p">,</span>
+<span class="p">}</span>
+
+<span class="nv">MAP_BUILDER</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="nv">use_trajectory_builder_2d</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span>
+<span class="w">  </span><span class="nv">num_background_threads</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">4</span><span class="p">,</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+</section>
+<section id="basic-c-usage">
+<h3>Basic C++ Usage<a class="headerlink" href="#basic-c-usage" title="Link to this heading">¶</a></h3>
+<div class="highlight-cpp notranslate"><div class="highlight"><pre><span></span><span class="cp">#include</span><span class="w"> </span><span class="cpf">&quot;cartographer/mapping/map_builder.h&quot;</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&quot;cartographer/common/configuration_file_resolver.h&quot;</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&quot;cartographer/mapping/proto/map_builder_options.pb.h&quot;</span>
+
+<span class="c1">// Load configuration</span>
+<span class="n">cartographer</span><span class="o">::</span><span class="n">common</span><span class="o">::</span><span class="n">ConfigurationFileResolver</span><span class="w"> </span><span class="n">resolver</span><span class="p">(</span>
+<span class="w">    </span><span class="p">{</span><span class="s">&quot;/path/to/config_dir&quot;</span><span class="p">});</span>
+<span class="k">auto</span><span class="w"> </span><span class="n">code</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">resolver</span><span class="p">.</span><span class="n">GetFileContentOrDie</span><span class="p">(</span><span class="s">&quot;my_2d_slam.lua&quot;</span><span class="p">);</span>
+<span class="k">auto</span><span class="w"> </span><span class="n">options</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">cartographer</span><span class="o">::</span><span class="n">mapping</span><span class="o">::</span><span class="n">CreateMapBuilderOptions</span><span class="p">(</span>
+<span class="w">    </span><span class="n">cartographer</span><span class="o">::</span><span class="n">common</span><span class="o">::</span><span class="n">MakeLuaParameterDictionary</span><span class="p">(</span><span class="n">code</span><span class="p">).</span><span class="n">get</span><span class="p">());</span>
+
+<span class="c1">// Create MapBuilder</span>
+<span class="k">auto</span><span class="w"> </span><span class="n">map_builder</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">cartographer</span><span class="o">::</span><span class="n">mapping</span><span class="o">::</span><span class="n">CreateMapBuilder</span><span class="p">(</span><span class="n">options</span><span class="p">);</span>
+
+<span class="c1">// Add a trajectory</span>
+<span class="n">std</span><span class="o">::</span><span class="n">set</span><span class="o">&lt;</span><span class="n">cartographer</span><span class="o">::</span><span class="n">mapping</span><span class="o">::</span><span class="n">TrajectoryBuilderInterface</span><span class="o">::</span><span class="n">SensorId</span><span class="o">&gt;</span><span class="w"> </span><span class="n">sensor_ids</span><span class="p">;</span>
+<span class="n">sensor_ids</span><span class="p">.</span><span class="n">insert</span><span class="p">({</span><span class="s">&quot;rangefinder&quot;</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;laser&quot;</span><span class="p">});</span>
+<span class="kt">int</span><span class="w"> </span><span class="n">trajectory_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">map_builder</span><span class="o">-&gt;</span><span class="n">AddTrajectoryBuilder</span><span class="p">(</span>
+<span class="w">    </span><span class="n">sensor_ids</span><span class="p">,</span><span class="w"> </span><span class="n">options</span><span class="p">.</span><span class="n">trajectory_builder_options</span><span class="p">(),</span>
+<span class="w">    </span><span class="p">[](</span><span class="k">const</span><span class="w"> </span><span class="n">cartographer</span><span class="o">::</span><span class="n">mapping</span><span class="o">::</span><span class="n">TrajectoryBuilderInterface</span><span class="o">::</span><span class="n">LocalSlamResultData</span><span class="o">&amp;</span><span class="w"> </span><span class="n">data</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="c1">// Handle local SLAM results (submap updates, pose estimates)</span>
+<span class="w">    </span><span class="p">});</span>
+
+<span class="c1">// Feed sensor data</span>
+<span class="c1">// (Typically done via cartographer_ros or custom sensor bridges)</span>
+</pre></div>
+</div>
+</section>
+<section id="sensor-data-format">
+<h3>Sensor Data Format<a class="headerlink" href="#sensor-data-format" title="Link to this heading">¶</a></h3>
+<p>Sensor data must be wrapped in Cartographer’s data types:</p>
+<div class="highlight-cpp notranslate"><div class="highlight"><pre><span></span><span class="cp">#include</span><span class="w"> </span><span class="cpf">&quot;cartographer/sensor/range_data.h&quot;</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&quot;cartographer/sensor/point_cloud.h&quot;</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&quot;cartographer/common/time.h&quot;</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&quot;cartographer/transform/rigid_transform.h&quot;</span>
+
+<span class="n">cartographer</span><span class="o">::</span><span class="n">sensor</span><span class="o">::</span><span class="n">RangeData</span><span class="w"> </span><span class="n">range_data</span><span class="p">;</span>
+<span class="n">range_data</span><span class="p">.</span><span class="n">origin</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Eigen</span><span class="o">::</span><span class="n">Vector3f</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">);</span>
+<span class="n">range_data</span><span class="p">.</span><span class="n">returns</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">cartographer</span><span class="o">::</span><span class="n">sensor</span><span class="o">::</span><span class="n">PointCloud</span><span class="p">{</span>
+<span class="w">    </span><span class="c1">// Points where laser hit obstacles</span>
+<span class="p">};</span>
+<span class="n">range_data</span><span class="p">.</span><span class="n">misses</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">cartographer</span><span class="o">::</span><span class="n">sensor</span><span class="o">::</span><span class="n">PointCloud</span><span class="p">{</span>
+<span class="w">    </span><span class="c1">// Points along rays with no return (free space)</span>
+<span class="p">};</span>
+
+<span class="k">auto</span><span class="w"> </span><span class="n">sensor_data</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">cartographer</span><span class="o">::</span><span class="n">sensor</span><span class="o">::</span><span class="n">MakeDispatchable</span><span class="p">(</span>
+<span class="w">    </span><span class="s">&quot;laser&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">cartographer</span><span class="o">::</span><span class="n">common</span><span class="o">::</span><span class="n">FromUniversal</span><span class="p">(</span><span class="n">timestamp</span><span class="p">),</span><span class="w"> </span><span class="n">range_data</span><span class="p">);</span>
+</pre></div>
+</div>
+</section>
+<section id="serialization">
+<h3>Serialization<a class="headerlink" href="#serialization" title="Link to this heading">¶</a></h3>
+<p>Save/load map state:</p>
+<div class="highlight-cpp notranslate"><div class="highlight"><pre><span></span><span class="c1">// Save</span>
+<span class="n">map_builder</span><span class="o">-&gt;</span><span class="n">SerializeStateToFile</span><span class="p">(</span><span class="nb">true</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;map.pbstream&quot;</span><span class="p">);</span>
+
+<span class="c1">// Load</span>
+<span class="n">std</span><span class="o">::</span><span class="n">map</span><span class="o">&lt;</span><span class="kt">int</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="o">&gt;</span><span class="w"> </span><span class="n">trajectory_remapping</span><span class="w"> </span><span class="o">=</span>
+<span class="w">    </span><span class="n">map_builder</span><span class="o">-&gt;</span><span class="n">LoadStateFromFile</span><span class="p">(</span><span class="s">&quot;map.pbstream&quot;</span><span class="p">,</span><span class="w"> </span><span class="nb">true</span><span class="p">);</span>
+</pre></div>
+</div>
+</section>
+</section>
+<section id="next-steps">
+<h2>Next Steps<a class="headerlink" href="#next-steps" title="Link to this heading">¶</a></h2>
+<ul class="simple">
+<li><p>Explore <code class="docutils literal notranslate"><span class="pre">cartographer_ros</span></code> for ROS integration with launch files and sensor bridges</p></li>
+<li><p>Review configuration files in <code class="docutils literal notranslate"><span class="pre">configuration_files/</span></code> for tuning parameters</p></li>
+<li><p>Read the mapping, sensor, and common API documentation for custom integrations</p></li>
+</ul>
+</section>
+</section>
+
+
+          </div>
+          
+        </div>
+      </div>
+      <div class="sphinxsidebar" role="navigation" aria-label="Main">
+        <div class="sphinxsidebarwrapper">
+<h1 class="logo"><a href="../index.html">Project name not set</a></h1>
+
+
+
+
+
+
+
+
+
+<search id="searchbox" style="display: none" role="search">
+    <div class="searchformwrapper">
+    <form class="search" action="../search.html" method="get">
+      <input type="text" name="q" aria-labelledby="searchlabel" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Search"/>
+      <input type="submit" value="Go" />
+    </form>
+    </div>
+</search>
+<script>document.getElementById('searchbox').style.display = "block"</script><h3>Navigation</h3>
+<p class="caption" role="heading"><span class="caption-text">Repositories</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="overview.html">Cartographer Overview</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="overview.html#core-architecture">Core Architecture</a></li>
+<li class="toctree-l2"><a class="reference internal" href="overview.html#configuration-system">Configuration System</a></li>
+<li class="toctree-l2"><a class="reference internal" href="overview.html#data-flow">Data Flow</a></li>
+<li class="toctree-l2"><a class="reference internal" href="overview.html#supported-platforms">Supported Platforms</a></li>
+<li class="toctree-l2"><a class="reference internal" href="overview.html#key-design-principles">Key Design Principles</a></li>
+<li class="toctree-l2"><a class="reference internal" href="overview.html#cross-references">Cross-References</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="overview.html#contents">Contents</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../cartographer_ros/cartographer_ros/overview.html">cartographer_ros</a></li>
+</ul>
+
+<div class="relations">
+<h3>Related Topics</h3>
+<ul>
+  <li><a href="../index.html">Documentation overview</a><ul>
+  <li><a href="overview.html">Cartographer Overview</a><ul>
+      <li>Previous: <a href="overview.html" title="previous chapter">Cartographer Overview</a></li>
+      <li>Next: <a href="mapping/map_builder.html" title="next chapter">cartographer/mapping/map_builder.h</a></li>
+  </ul></li>
+  </ul></li>
+</ul>
+</div>
+
+
+
+
+
+
+
+
+        </div>
+      </div>
+      <div class="clearer"></div>
+    </div>
+    <div class="footer">
+      &#169;.
+      
+      |
+      Powered by <a href="https://www.sphinx-doc.org/">Sphinx 9.1.0</a>
+      &amp; <a href="https://alabaster.readthedocs.io">Alabaster 1.0.0</a>
+      
+      |
+      <a href="../_sources/cartographer/quickstart.md.txt"
+          rel="nofollow">Page source</a>
+    </div>
+
+    
+
+    
+  </body>
+</html>

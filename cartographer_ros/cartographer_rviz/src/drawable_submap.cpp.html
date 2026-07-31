@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+
+<html lang="en" data-content_root="../../../">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>drawable_submap.cpp &#8212; Project name not set  documentation</title>
+    <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=5ecbeea2" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/basic.css?v=b08954a9" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/alabaster.css?v=27fed22d" />
+    <script src="../../../_static/documentation_options.js?v=5929fcd5"></script>
+    <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <link rel="index" title="Index" href="../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../search.html" />
+    <link rel="next" title="ogre_slice.cpp" href="ogre_slice.cpp.html" />
+    <link rel="prev" title="submaps_display.cpp" href="submaps_display.cpp.html" />
+   
+  <link rel="stylesheet" href="../../../_static/custom.css" type="text/css" />
+  
+
+  
+  
+
+  </head><body>
+  
+
+    <div class="document">
+      <div class="documentwrapper">
+        <div class="bodywrapper">
+          
+
+          <div class="body" role="main">
+            
+  <section id="drawable-submap-cpp">
+<h1>drawable_submap.cpp<a class="headerlink" href="#drawable-submap-cpp" title="Link to this heading">¶</a></h1>
+<p><code class="docutils literal notranslate"><span class="pre">src/drawable_submap.cpp</span></code> implements the <code class="docutils literal notranslate"><span class="pre">DrawableSubmap</span></code> class declared in <code class="docutils literal notranslate"><span class="pre">drawable_submap.h</span></code>.</p>
+<section id="constants">
+<h2>Constants<a class="headerlink" href="#constants" title="Link to this heading">¶</a></h2>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">kMinQueryDelayInMs</span> <span class="pre">=</span> <span class="pre">250</span></code> — minimum delay between texture queries to avoid flooding the service.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">kAlphaUpdateThreshold</span> <span class="pre">=</span> <span class="pre">0.2f</span></code> — alpha is only updated when it changes by more than this amount (unless it is exactly 0 or 1).</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">kSubmapIdColor</span></code> (red), <code class="docutils literal notranslate"><span class="pre">kSubmapIdPosition</span></code> <code class="docutils literal notranslate"><span class="pre">(0,</span> <span class="pre">0,</span> <span class="pre">0.3)</span></code>, <code class="docutils literal notranslate"><span class="pre">kSubmapIdCharHeight</span> <span class="pre">=</span> <span class="pre">0.2f</span></code> — styling of the submap ID label.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">kNumberOfSlicesPerSubmap</span> <span class="pre">=</span> <span class="pre">2</span></code> — each submap is rendered with a high- and a low-resolution slice.</p></li>
+</ul>
+</section>
+<section id="constructor">
+<h2>Constructor<a class="headerlink" href="#constructor" title="Link to this heading">¶</a></h2>
+<p>Creates a child scene node under the map node, creates the two <code class="docutils literal notranslate"><span class="pre">OgreSlice</span></code> objects, creates the <code class="docutils literal notranslate"><span class="pre">visibility_</span></code> <code class="docutils literal notranslate"><span class="pre">BoolProperty</span></code> (parented to the submap category), sets up the red submap-ID text label (“(trajectory_id,submap_index)”) above the submap origin, applies the initial pose-marker visibility, and connects the <code class="docutils literal notranslate"><span class="pre">RequestSucceeded()</span></code> signal to the <code class="docutils literal notranslate"><span class="pre">UpdateSceneNode()</span></code> slot.</p>
+</section>
+<section id="destructor">
+<h2>Destructor<a class="headerlink" href="#destructor" title="Link to this heading">¶</a></h2>
+<p>If a texture query is in progress, waits on <code class="docutils literal notranslate"><span class="pre">rpc_request_future_</span></code> (Qt then guarantees <code class="docutils literal notranslate"><span class="pre">RequestSucceeded</span></code> is not delivered after destruction). Destroys the submap and ID-text scene nodes.</p>
+</section>
+<section id="update">
+<h2>Update<a class="headerlink" href="#update" title="Link to this heading">¶</a></h2>
+<p>Stores the new metadata version and pose, applies the pose to the submap scene node, requests a render, and renames the visibility property to <code class="docutils literal notranslate"><span class="pre">&quot;&lt;submap_index&gt;.&lt;version&gt;&quot;</span></code> with a descriptive tooltip (trajectory, submap, version).</p>
+</section>
+<section id="maybefetchtexture">
+<h2>MaybeFetchTexture<a class="headerlink" href="#maybefetchtexture" title="Link to this heading">¶</a></h2>
+<p>Under the mutex, it checks three conditions: a newer texture version exists (<code class="docutils literal notranslate"><span class="pre">submap_textures_</span></code> is null or its version differs), the last query was not within <code class="docutils literal notranslate"><span class="pre">kMinQueryDelayInMs</span></code>, and no query is in progress. If all hold, it marks a query in progress and launches an asynchronous task that calls <code class="docutils literal notranslate"><span class="pre">cartographer_ros::FetchSubmapTextures()</span></code> with a 10-second timeout. On success it stores the textures and emits <code class="docutils literal notranslate"><span class="pre">RequestSucceeded()</span></code>. Returns <code class="docutils literal notranslate"><span class="pre">true</span></code> if a query was started.</p>
+</section>
+<section id="setalpha">
+<h2>SetAlpha<a class="headerlink" href="#setalpha" title="Link to this heading">¶</a></h2>
+<p>Computes the z distance between the submap pose and the current tracking z, scales it against the fade-out band (which spans twice the configured start distance), and derives a target alpha. If the change is significant (or the alpha reaches 0 or 1), it updates <code class="docutils literal notranslate"><span class="pre">current_alpha_</span></code> and applies it to every slice, then requests a render.</p>
+</section>
+<section id="setslicevisibility-togglevisibility">
+<h2>SetSliceVisibility / ToggleVisibility<a class="headerlink" href="#setslicevisibility-togglevisibility" title="Link to this heading">¶</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">SetSliceVisibility</span></code> forwards to the given slice and re-evaluates node visibility. <code class="docutils literal notranslate"><span class="pre">ToggleVisibility</span></code> updates every slice node to the visibility property value.</p>
+</section>
+<section id="updatescenenode">
+<h2>UpdateSceneNode<a class="headerlink" href="#updatescenenode" title="Link to this heading">¶</a></h2>
+<p>Called via the Qt signal after a successful query: applies each fetched texture to the corresponding <code class="docutils literal notranslate"><span class="pre">OgreSlice</span></code> and requests a render.</p>
+</section>
+<section id="toggleposemarkervisibility">
+<h2>TogglePoseMarkerVisibility<a class="headerlink" href="#toggleposemarkervisibility" title="Link to this heading">¶</a></h2>
+<p>Shows/hides the submap ID text node and the pose-axes scene node.</p>
+</section>
+</section>
+
+
+          </div>
+          
+        </div>
+      </div>
+      <div class="sphinxsidebar" role="navigation" aria-label="Main">
+        <div class="sphinxsidebarwrapper">
+<h1 class="logo"><a href="../../../index.html">Project name not set</a></h1>
+
+
+
+
+
+
+
+
+
+<search id="searchbox" style="display: none" role="search">
+    <div class="searchformwrapper">
+    <form class="search" action="../../../search.html" method="get">
+      <input type="text" name="q" aria-labelledby="searchlabel" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Search"/>
+      <input type="submit" value="Go" />
+    </form>
+    </div>
+</search>
+<script>document.getElementById('searchbox').style.display = "block"</script><h3>Navigation</h3>
+<p class="caption" role="heading"><span class="caption-text">Repositories</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../../../cartographer/overview.html">Cartographer Overview</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../../cartographer_ros/overview.html">cartographer_ros</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../../cartographer_ros/overview.html#purpose">Purpose</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../cartographer_ros/overview.html#components">Components</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../cartographer_ros/overview.html#repository-layout">Repository Layout</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../cartographer_ros/overview.html#cross-references">Cross-References</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="../../cartographer_ros/overview.html#contents">Contents</a></li>
+</ul>
+</li>
+</ul>
+
+<div class="relations">
+<h3>Related Topics</h3>
+<ul>
+  <li><a href="../../../index.html">Documentation overview</a><ul>
+  <li><a href="../../cartographer_ros/overview.html">cartographer_ros</a><ul>
+  <li><a href="../index.html">cartographer_rviz</a><ul>
+      <li>Previous: <a href="submaps_display.cpp.html" title="previous chapter">submaps_display.cpp</a></li>
+      <li>Next: <a href="ogre_slice.cpp.html" title="next chapter">ogre_slice.cpp</a></li>
+  </ul></li>
+  </ul></li>
+  </ul></li>
+</ul>
+</div>
+
+
+
+
+
+
+
+
+        </div>
+      </div>
+      <div class="clearer"></div>
+    </div>
+    <div class="footer">
+      &#169;.
+      
+      |
+      Powered by <a href="https://www.sphinx-doc.org/">Sphinx 9.1.0</a>
+      &amp; <a href="https://alabaster.readthedocs.io">Alabaster 1.0.0</a>
+      
+      |
+      <a href="../../../_sources/cartographer_ros/cartographer_rviz/src/drawable_submap.cpp.md.txt"
+          rel="nofollow">Page source</a>
+    </div>
+
+    
+
+    
+  </body>
+</html>

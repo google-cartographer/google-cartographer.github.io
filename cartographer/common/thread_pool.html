@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+
+<html lang="en" data-content_root="../../">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>cartographer/common/thread_pool.h &#8212; Project name not set  documentation</title>
+    <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=5ecbeea2" />
+    <link rel="stylesheet" type="text/css" href="../../_static/basic.css?v=b08954a9" />
+    <link rel="stylesheet" type="text/css" href="../../_static/alabaster.css?v=27fed22d" />
+    <script src="../../_static/documentation_options.js?v=5929fcd5"></script>
+    <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" />
+    <link rel="next" title="cartographer/common/configuration_file_resolver.h" href="configuration_file_resolver.html" />
+    <link rel="prev" title="cartographer/common/lua_parameter_dictionary.h" href="lua_parameter_dictionary.html" />
+   
+  <link rel="stylesheet" href="../../_static/custom.css" type="text/css" />
+  
+
+  
+  
+
+  </head><body>
+  
+
+    <div class="document">
+      <div class="documentwrapper">
+        <div class="bodywrapper">
+          
+
+          <div class="body" role="main">
+            
+  <section id="cartographer-common-thread-pool-h">
+<h1>cartographer/common/thread_pool.h<a class="headerlink" href="#cartographer-common-thread-pool-h" title="Link to this heading">¶</a></h1>
+<section id="overview">
+<h2>Overview<a class="headerlink" href="#overview" title="Link to this heading">¶</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">ThreadPool</span></code> provides a simple task-based thread pool for parallel execution. Used by <code class="docutils literal notranslate"><span class="pre">MapBuilder</span></code> for background scan matching and optimization tasks.</p>
+</section>
+<section id="class-cartographer-common-threadpool">
+<h2>Class: <code class="docutils literal notranslate"><span class="pre">cartographer::common::ThreadPool</span></code><a class="headerlink" href="#class-cartographer-common-threadpool" title="Link to this heading">¶</a></h2>
+<section id="construction">
+<h3>Construction<a class="headerlink" href="#construction" title="Link to this heading">¶</a></h3>
+<div class="highlight-cpp notranslate"><div class="highlight"><pre><span></span><span class="k">explicit</span><span class="w"> </span><span class="n">ThreadPool</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">num_threads</span><span class="p">);</span>
+<span class="o">~</span><span class="n">ThreadPool</span><span class="p">();</span>
+</pre></div>
+</div>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">num_threads</span></code> — Number of worker threads (0 = no background threads, tasks run synchronously)</p></li>
+</ul>
+</section>
+<section id="task-submission">
+<h3>Task Submission<a class="headerlink" href="#task-submission" title="Link to this heading">¶</a></h3>
+<div class="highlight-cpp notranslate"><div class="highlight"><pre><span></span><span class="c1">// Submit a task with no return value</span>
+<span class="kt">void</span><span class="w"> </span><span class="nf">Schedule</span><span class="p">(</span><span class="n">std</span><span class="o">::</span><span class="n">function</span><span class="o">&lt;</span><span class="kt">void</span><span class="p">()</span><span class="o">&gt;</span><span class="w"> </span><span class="n">task</span><span class="p">);</span>
+
+<span class="c1">// Submit a task with return value</span>
+<span class="k">template</span><span class="w"> </span><span class="o">&lt;</span><span class="k">typename</span><span class="w"> </span><span class="nc">T</span><span class="o">&gt;</span>
+<span class="n">std</span><span class="o">::</span><span class="n">future</span><span class="o">&lt;</span><span class="n">T</span><span class="o">&gt;</span><span class="w"> </span><span class="n">Schedule</span><span class="p">(</span><span class="n">std</span><span class="o">::</span><span class="n">function</span><span class="o">&lt;</span><span class="n">T</span><span class="p">()</span><span class="o">&gt;</span><span class="w"> </span><span class="n">task</span><span class="p">);</span>
+</pre></div>
+</div>
+</section>
+<section id="synchronization">
+<h3>Synchronization<a class="headerlink" href="#synchronization" title="Link to this heading">¶</a></h3>
+<div class="highlight-cpp notranslate"><div class="highlight"><pre><span></span><span class="c1">// Wait for all scheduled tasks to complete</span>
+<span class="kt">void</span><span class="w"> </span><span class="nf">WaitForAllTasks</span><span class="p">();</span>
+</pre></div>
+</div>
+</section>
+<section id="queries">
+<h3>Queries<a class="headerlink" href="#queries" title="Link to this heading">¶</a></h3>
+<div class="highlight-cpp notranslate"><div class="highlight"><pre><span></span><span class="kt">int</span><span class="w"> </span><span class="nf">num_threads</span><span class="p">()</span><span class="w"> </span><span class="k">const</span><span class="p">;</span>
+</pre></div>
+</div>
+</section>
+</section>
+<section id="usage-in-cartographer">
+<h2>Usage in Cartographer<a class="headerlink" href="#usage-in-cartographer" title="Link to this heading">¶</a></h2>
+<section id="mapbuilder-integration">
+<h3>MapBuilder Integration<a class="headerlink" href="#mapbuilder-integration" title="Link to this heading">¶</a></h3>
+<div class="highlight-cpp notranslate"><div class="highlight"><pre><span></span><span class="c1">// In MapBuilder constructor</span>
+<span class="n">MapBuilder</span><span class="o">::</span><span class="n">MapBuilder</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">proto</span><span class="o">::</span><span class="n">MapBuilderOptions</span><span class="o">&amp;</span><span class="w"> </span><span class="n">options</span><span class="p">)</span>
+<span class="w">    </span><span class="o">:</span><span class="w"> </span><span class="n">options_</span><span class="p">(</span><span class="n">options</span><span class="p">),</span>
+<span class="w">      </span><span class="n">thread_pool_</span><span class="p">(</span><span class="n">options</span><span class="p">.</span><span class="n">num_background_threads</span><span class="p">())</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="c1">// ...</span>
+<span class="p">}</span>
+
+<span class="c1">// Scheduling scan matching</span>
+<span class="n">thread_pool_</span><span class="p">.</span><span class="n">Schedule</span><span class="p">([</span><span class="k">this</span><span class="p">,</span><span class="w"> </span><span class="n">trajectory_id</span><span class="p">,</span><span class="w"> </span><span class="p">...]()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="c1">// Run scan matching in background</span>
+<span class="w">  </span><span class="k">auto</span><span class="w"> </span><span class="n">result</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">scan_matcher_</span><span class="o">-&gt;</span><span class="n">Match</span><span class="p">(...);</span>
+<span class="w">  </span><span class="c1">// Post result back to main thread</span>
+<span class="w">  </span><span class="n">task_queue_</span><span class="p">.</span><span class="n">Push</span><span class="p">([</span><span class="k">this</span><span class="p">,</span><span class="w"> </span><span class="n">result</span><span class="p">]()</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="p">...</span><span class="w"> </span><span class="p">});</span>
+<span class="p">});</span>
+</pre></div>
+</div>
+</section>
+<section id="typical-workflow">
+<h3>Typical Workflow<a class="headerlink" href="#typical-workflow" title="Link to this heading">¶</a></h3>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">Main</span> <span class="n">Thread</span>                          <span class="n">Background</span> <span class="n">Threads</span>
+     <span class="o">|</span>                                     <span class="o">|</span>
+     <span class="o">|---</span> <span class="n">Schedule</span><span class="p">(</span><span class="n">scan</span> <span class="n">matching</span><span class="p">)</span> <span class="o">--------&gt;|</span>
+     <span class="o">|</span>                                     <span class="o">|---</span> <span class="n">Match</span><span class="p">()</span>
+     <span class="o">|</span>                                     <span class="o">|---</span> <span class="n">Optimize</span><span class="p">()</span>
+     <span class="o">|&lt;--</span> <span class="n">Schedule</span><span class="p">(</span><span class="n">callback</span><span class="p">)</span> <span class="o">--------------|</span>
+     <span class="o">|---</span> <span class="n">callback</span><span class="p">(</span><span class="n">result</span><span class="p">)</span> <span class="o">---------------&gt;|</span>
+     <span class="o">|</span>                                     <span class="o">|</span>
+</pre></div>
+</div>
+</section>
+</section>
+<section id="task-queue">
+<h2>Task Queue<a class="headerlink" href="#task-queue" title="Link to this heading">¶</a></h2>
+<p>Cartographer uses a custom <code class="docutils literal notranslate"><span class="pre">TaskQueue</span></code> (in <code class="docutils literal notranslate"><span class="pre">internal/task_queue.h</span></code>) for thread-safe task passing between background threads and the main thread.</p>
+<div class="highlight-cpp notranslate"><div class="highlight"><pre><span></span><span class="k">class</span><span class="w"> </span><span class="nc">TaskQueue</span><span class="w"> </span><span class="p">{</span>
+<span class="w"> </span><span class="k">public</span><span class="o">:</span>
+<span class="w">  </span><span class="kt">void</span><span class="w"> </span><span class="n">Push</span><span class="p">(</span><span class="n">std</span><span class="o">::</span><span class="n">function</span><span class="o">&lt;</span><span class="kt">void</span><span class="p">()</span><span class="o">&gt;</span><span class="w"> </span><span class="n">task</span><span class="p">);</span>
+<span class="w">  </span><span class="n">std</span><span class="o">::</span><span class="n">function</span><span class="o">&lt;</span><span class="kt">void</span><span class="p">()</span><span class="o">&gt;</span><span class="w"> </span><span class="n">Pop</span><span class="p">();</span><span class="w">  </span><span class="c1">// Blocks until task available</span>
+<span class="p">};</span>
+</pre></div>
+</div>
+</section>
+<section id="thread-safety">
+<h2>Thread Safety<a class="headerlink" href="#thread-safety" title="Link to this heading">¶</a></h2>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">Schedule()</span></code> is thread-safe</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">WaitForAllTasks()</span></code> blocks until all scheduled tasks complete</p></li>
+<li><p>Tasks should not block indefinitely (use timeouts for external calls)</p></li>
+</ul>
+</section>
+<section id="configuration">
+<h2>Configuration<a class="headerlink" href="#configuration" title="Link to this heading">¶</a></h2>
+<p>From <code class="docutils literal notranslate"><span class="pre">map_builder.lua</span></code>:</p>
+<div class="highlight-lua notranslate"><div class="highlight"><pre><span></span><span class="nv">MAP_BUILDER</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="nv">num_background_threads</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">4</span><span class="p">,</span><span class="w">  </span><span class="c1">-- Typical: num CPU cores - 1</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+</section>
+<section id="best-practices">
+<h2>Best Practices<a class="headerlink" href="#best-practices" title="Link to this heading">¶</a></h2>
+<ol class="arabic simple">
+<li><p><strong>Keep tasks short</strong> — Long-running tasks block threads</p></li>
+<li><p><strong>Avoid locks in tasks</strong> — Use task queue for main-thread communication</p></li>
+<li><p><strong>Handle exceptions</strong> — Uncaught exceptions in tasks terminate the program</p></li>
+<li><p><strong>Limit queue depth</strong> — Too many pending tasks = memory pressure</p></li>
+</ol>
+</section>
+<section id="see-also">
+<h2>See Also<a class="headerlink" href="#see-also" title="Link to this heading">¶</a></h2>
+<ul class="simple">
+<li><p><a class="reference internal" href="../mapping/map_builder.html"><span class="std std-doc">MapBuilder</span></a> — Uses ThreadPool</p></li>
+<li><p><a class="reference internal" href="../mapping/trajectory_builder_interface.html"><span class="std std-doc">LocalTrajectoryBuilder</span></a> — Schedules scan matching</p></li>
+<li><p><a class="reference internal" href="../mapping/pose_graph_interface.html"><span class="std std-doc">PoseGraph</span></a> — Schedules optimization</p></li>
+</ul>
+</section>
+</section>
+
+
+          </div>
+          
+        </div>
+      </div>
+      <div class="sphinxsidebar" role="navigation" aria-label="Main">
+        <div class="sphinxsidebarwrapper">
+<h1 class="logo"><a href="../../index.html">Project name not set</a></h1>
+
+
+
+
+
+
+
+
+
+<search id="searchbox" style="display: none" role="search">
+    <div class="searchformwrapper">
+    <form class="search" action="../../search.html" method="get">
+      <input type="text" name="q" aria-labelledby="searchlabel" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Search"/>
+      <input type="submit" value="Go" />
+    </form>
+    </div>
+</search>
+<script>document.getElementById('searchbox').style.display = "block"</script><h3>Navigation</h3>
+<p class="caption" role="heading"><span class="caption-text">Repositories</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="../overview.html">Cartographer Overview</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../overview.html#core-architecture">Core Architecture</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../overview.html#configuration-system">Configuration System</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../overview.html#data-flow">Data Flow</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../overview.html#supported-platforms">Supported Platforms</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../overview.html#key-design-principles">Key Design Principles</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../overview.html#cross-references">Cross-References</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="../overview.html#contents">Contents</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../cartographer_ros/cartographer_ros/overview.html">cartographer_ros</a></li>
+</ul>
+
+<div class="relations">
+<h3>Related Topics</h3>
+<ul>
+  <li><a href="../../index.html">Documentation overview</a><ul>
+  <li><a href="../overview.html">Cartographer Overview</a><ul>
+      <li>Previous: <a href="lua_parameter_dictionary.html" title="previous chapter">cartographer/common/lua_parameter_dictionary.h</a></li>
+      <li>Next: <a href="configuration_file_resolver.html" title="next chapter">cartographer/common/configuration_file_resolver.h</a></li>
+  </ul></li>
+  </ul></li>
+</ul>
+</div>
+
+
+
+
+
+
+
+
+        </div>
+      </div>
+      <div class="clearer"></div>
+    </div>
+    <div class="footer">
+      &#169;.
+      
+      |
+      Powered by <a href="https://www.sphinx-doc.org/">Sphinx 9.1.0</a>
+      &amp; <a href="https://alabaster.readthedocs.io">Alabaster 1.0.0</a>
+      
+      |
+      <a href="../../_sources/cartographer/common/thread_pool.md.txt"
+          rel="nofollow">Page source</a>
+    </div>
+
+    
+
+    
+  </body>
+</html>

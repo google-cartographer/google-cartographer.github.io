@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+
+<html lang="en" data-content_root="../../../">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>src/node_main.cpp &#8212; Project name not set  documentation</title>
+    <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=5ecbeea2" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/basic.css?v=b08954a9" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/alabaster.css?v=27fed22d" />
+    <script src="../../../_static/documentation_options.js?v=5929fcd5"></script>
+    <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <link rel="index" title="Index" href="../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../search.html" />
+    <link rel="next" title="src/map_builder_bridge.cpp" href="map_builder_bridge.cpp.html" />
+    <link rel="prev" title="src/node.cpp" href="node.cpp.html" />
+   
+  <link rel="stylesheet" href="../../../_static/custom.css" type="text/css" />
+  
+
+  
+  
+
+  </head><body>
+  
+
+    <div class="document">
+      <div class="documentwrapper">
+        <div class="bodywrapper">
+          
+
+          <div class="body" role="main">
+            
+  <section id="src-node-main-cpp">
+<h1>src/node_main.cpp<a class="headerlink" href="#src-node-main-cpp" title="Link to this heading">¶</a></h1>
+<p><code class="docutils literal notranslate"><span class="pre">node_main.cpp</span></code> is the entry point for the <code class="docutils literal notranslate"><span class="pre">cartographer_node</span></code> executable,
+the real-time online SLAM node.</p>
+<section id="purpose">
+<h2>Purpose<a class="headerlink" href="#purpose" title="Link to this heading">¶</a></h2>
+<p>It parses the command-line flags, loads the Cartographer and ROS options from
+the Lua configuration, constructs the <code class="docutils literal notranslate"><span class="pre">Node</span></code>, and spins it so that the ROS 2
+executor delivers sensor messages to the node’s handlers.</p>
+</section>
+<section id="flags">
+<h2>Flags<a class="headerlink" href="#flags" title="Link to this heading">¶</a></h2>
+<p>The executable uses gflags to parse:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">-configuration_directory</span></code> — directory containing the Lua configuration files.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">-configuration_basename</span></code> — the name of the Lua file to load.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">-urdf_filename</span></code> — optional URDF robot model used to seed the TF buffer.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">-load_state_filename</span></code> — optional <code class="docutils literal notranslate"><span class="pre">.pbstream</span></code> pose graph to load at startup.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">-load_frozen_state</span></code> — whether to freeze the loaded state’s trajectories.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">-start_trajectory_with_default_topics</span></code> — whether to start the initial trajectory using the configuration’s default topics (default true).</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">-collect_metrics</span></code> — whether to enable metric collection.</p></li>
+</ul>
+</section>
+<section id="startup-sequence">
+<h2>Startup Sequence<a class="headerlink" href="#startup-sequence" title="Link to this heading">¶</a></h2>
+<ol class="arabic simple">
+<li><p>Parse the flags with <code class="docutils literal notranslate"><span class="pre">gflags::ParseCommandLineFlags</span></code>.</p></li>
+<li><p>Install the <code class="docutils literal notranslate"><span class="pre">RosLogSink</span></code> so glog output is captured by ROS logging.</p></li>
+<li><p>Check the Cartographer protobuf version with <code class="docutils literal notranslate"><span class="pre">NodeOptions::CheckVersion</span></code>.</p></li>
+<li><p>Build the <code class="docutils literal notranslate"><span class="pre">NodeOptions</span></code> and <code class="docutils literal notranslate"><span class="pre">TrajectoryOptions</span></code> by loading the Lua file
+from <code class="docutils literal notranslate"><span class="pre">-configuration_directory</span></code> / <code class="docutils literal notranslate"><span class="pre">-configuration_basename</span></code> (via
+<code class="docutils literal notranslate"><span class="pre">LoadOptions</span></code> in <code class="docutils literal notranslate"><span class="pre">node.cpp</span></code>).</p></li>
+<li><p>Create a <code class="docutils literal notranslate"><span class="pre">tf2_ros::Buffer</span></code> and construct the <code class="docutils literal notranslate"><span class="pre">Node</span></code>.</p></li>
+<li><p>If <code class="docutils literal notranslate"><span class="pre">-load_state_filename</span></code> is given, load that pose graph into the node.</p></li>
+<li><p>If <code class="docutils literal notranslate"><span class="pre">-start_trajectory_with_default_topics</span></code> is set, call
+<code class="docutils literal notranslate"><span class="pre">StartTrajectoryWithDefaultTopics</span></code> on the first trajectory.</p></li>
+<li><p>Enter the ROS 2 spin loop (<code class="docutils literal notranslate"><span class="pre">rclcpp::spin</span></code>), which runs until the node is
+shut down.</p></li>
+</ol>
+</section>
+<section id="exit-behavior">
+<h2>Exit Behavior<a class="headerlink" href="#exit-behavior" title="Link to this heading">¶</a></h2>
+<p>On shutdown, the node’s destructor finishes the running trajectories, and
+<code class="docutils literal notranslate"><span class="pre">ROS_WARN</span></code>-level messages report any non-finished trajectories before exit.</p>
+</section>
+</section>
+
+
+          </div>
+          
+        </div>
+      </div>
+      <div class="sphinxsidebar" role="navigation" aria-label="Main">
+        <div class="sphinxsidebarwrapper">
+<h1 class="logo"><a href="../../../index.html">Project name not set</a></h1>
+
+
+
+
+
+
+
+
+
+<search id="searchbox" style="display: none" role="search">
+    <div class="searchformwrapper">
+    <form class="search" action="../../../search.html" method="get">
+      <input type="text" name="q" aria-labelledby="searchlabel" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Search"/>
+      <input type="submit" value="Go" />
+    </form>
+    </div>
+</search>
+<script>document.getElementById('searchbox').style.display = "block"</script><h3>Navigation</h3>
+<p class="caption" role="heading"><span class="caption-text">Repositories</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../../../cartographer/overview.html">Cartographer Overview</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../overview.html">cartographer_ros</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../overview.html#purpose">Purpose</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../overview.html#components">Components</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../overview.html#repository-layout">Repository Layout</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../overview.html#cross-references">Cross-References</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="../overview.html#contents">Contents</a></li>
+</ul>
+</li>
+</ul>
+
+<div class="relations">
+<h3>Related Topics</h3>
+<ul>
+  <li><a href="../../../index.html">Documentation overview</a><ul>
+  <li><a href="../overview.html">cartographer_ros</a><ul>
+      <li>Previous: <a href="node.cpp.html" title="previous chapter">src/node.cpp</a></li>
+      <li>Next: <a href="map_builder_bridge.cpp.html" title="next chapter">src/map_builder_bridge.cpp</a></li>
+  </ul></li>
+  </ul></li>
+</ul>
+</div>
+
+
+
+
+
+
+
+
+        </div>
+      </div>
+      <div class="clearer"></div>
+    </div>
+    <div class="footer">
+      &#169;.
+      
+      |
+      Powered by <a href="https://www.sphinx-doc.org/">Sphinx 9.1.0</a>
+      &amp; <a href="https://alabaster.readthedocs.io">Alabaster 1.0.0</a>
+      
+      |
+      <a href="../../../_sources/cartographer_ros/cartographer_ros/src/node_main.cpp.md.txt"
+          rel="nofollow">Page source</a>
+    </div>
+
+    
+
+    
+  </body>
+</html>

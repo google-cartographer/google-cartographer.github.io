@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+
+<html lang="en" data-content_root="../../../">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>src/time_conversion.cpp &#8212; Project name not set  documentation</title>
+    <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=5ecbeea2" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/basic.css?v=b08954a9" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/alabaster.css?v=27fed22d" />
+    <script src="../../../_static/documentation_options.js?v=5929fcd5"></script>
+    <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <link rel="index" title="Index" href="../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../search.html" />
+    <link rel="next" title="src/node_options.cpp" href="node_options.cpp.html" />
+    <link rel="prev" title="src/msg_conversion.cpp" href="msg_conversion.cpp.html" />
+   
+  <link rel="stylesheet" href="../../../_static/custom.css" type="text/css" />
+  
+
+  
+  
+
+  </head><body>
+  
+
+    <div class="document">
+      <div class="documentwrapper">
+        <div class="bodywrapper">
+          
+
+          <div class="body" role="main">
+            
+  <section id="src-time-conversion-cpp">
+<h1>src/time_conversion.cpp<a class="headerlink" href="#src-time-conversion-cpp" title="Link to this heading">¶</a></h1>
+<p><code class="docutils literal notranslate"><span class="pre">time_conversion.cpp</span></code> implements the time conversion helpers declared in
+<code class="docutils literal notranslate"><span class="pre">include/cartographer_ros/time_conversion.h</span></code>.</p>
+<section id="fromros">
+<h2>FromRos<a class="headerlink" href="#fromros" title="Link to this heading">¶</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">FromRos(rclcpp::Time)</span></code>:</p>
+<ul class="simple">
+<li><p>Extracts the seconds and nanoseconds from the <code class="docutils literal notranslate"><span class="pre">rclcpp::Time</span></code>.</p></li>
+<li><p>Builds a <code class="docutils literal notranslate"><span class="pre">cartographer::common::Time</span></code> from the epoch-plus-duration using
+Cartographer’s <code class="docutils literal notranslate"><span class="pre">common::FromUniversal</span></code>/<code class="docutils literal notranslate"><span class="pre">absl::FromUnixSeconds</span></code> style
+construction.</p></li>
+</ul>
+<p><code class="docutils literal notranslate"><span class="pre">FromRos(builtin_interfaces/Time)</span></code> does the same for a message stamp.</p>
+</section>
+<section id="toros">
+<h2>ToRos<a class="headerlink" href="#toros" title="Link to this heading">¶</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">ToRos(clock,</span> <span class="pre">cartographer::common::Time)</span></code>:</p>
+<ul class="simple">
+<li><p>Converts the Cartographer absolute time to a Unix-style seconds+nanoseconds
+representation.</p></li>
+<li><p>Constructs an <code class="docutils literal notranslate"><span class="pre">rclcpp::Time</span></code> on the given <code class="docutils literal notranslate"><span class="pre">rclcpp::Clock</span></code>.</p></li>
+</ul>
+</section>
+<section id="usage">
+<h2>Usage<a class="headerlink" href="#usage" title="Link to this heading">¶</a></h2>
+<p>These functions are used everywhere a timestamp crosses the ROS/Cartographer
+boundary: stamping sensor data in <code class="docutils literal notranslate"><span class="pre">sensor_bridge.cpp</span></code>, stamping transforms in
+<code class="docutils literal notranslate"><span class="pre">tf_bridge.cpp</span></code>, and stamping published messages in <code class="docutils literal notranslate"><span class="pre">node.cpp</span></code>. The behavior
+is verified by the unit tests in <code class="docutils literal notranslate"><span class="pre">time_conversion_test.cpp</span></code>.</p>
+</section>
+</section>
+
+
+          </div>
+          
+        </div>
+      </div>
+      <div class="sphinxsidebar" role="navigation" aria-label="Main">
+        <div class="sphinxsidebarwrapper">
+<h1 class="logo"><a href="../../../index.html">Project name not set</a></h1>
+
+
+
+
+
+
+
+
+
+<search id="searchbox" style="display: none" role="search">
+    <div class="searchformwrapper">
+    <form class="search" action="../../../search.html" method="get">
+      <input type="text" name="q" aria-labelledby="searchlabel" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Search"/>
+      <input type="submit" value="Go" />
+    </form>
+    </div>
+</search>
+<script>document.getElementById('searchbox').style.display = "block"</script><h3>Navigation</h3>
+<p class="caption" role="heading"><span class="caption-text">Repositories</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../../../cartographer/overview.html">Cartographer Overview</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../overview.html">cartographer_ros</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../overview.html#purpose">Purpose</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../overview.html#components">Components</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../overview.html#repository-layout">Repository Layout</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../overview.html#cross-references">Cross-References</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="../overview.html#contents">Contents</a></li>
+</ul>
+</li>
+</ul>
+
+<div class="relations">
+<h3>Related Topics</h3>
+<ul>
+  <li><a href="../../../index.html">Documentation overview</a><ul>
+  <li><a href="../overview.html">cartographer_ros</a><ul>
+      <li>Previous: <a href="msg_conversion.cpp.html" title="previous chapter">src/msg_conversion.cpp</a></li>
+      <li>Next: <a href="node_options.cpp.html" title="next chapter">src/node_options.cpp</a></li>
+  </ul></li>
+  </ul></li>
+</ul>
+</div>
+
+
+
+
+
+
+
+
+        </div>
+      </div>
+      <div class="clearer"></div>
+    </div>
+    <div class="footer">
+      &#169;.
+      
+      |
+      Powered by <a href="https://www.sphinx-doc.org/">Sphinx 9.1.0</a>
+      &amp; <a href="https://alabaster.readthedocs.io">Alabaster 1.0.0</a>
+      
+      |
+      <a href="../../../_sources/cartographer_ros/cartographer_ros/src/time_conversion.cpp.md.txt"
+          rel="nofollow">Page source</a>
+    </div>
+
+    
+
+    
+  </body>
+</html>

@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+
+<html lang="en" data-content_root="../../">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>cartographer/sensor/data.h &#8212; Project name not set  documentation</title>
+    <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=5ecbeea2" />
+    <link rel="stylesheet" type="text/css" href="../../_static/basic.css?v=b08954a9" />
+    <link rel="stylesheet" type="text/css" href="../../_static/alabaster.css?v=27fed22d" />
+    <script src="../../_static/documentation_options.js?v=5929fcd5"></script>
+    <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" />
+    <link rel="next" title="cartographer/sensor/imu_data.h" href="imu_data.html" />
+    <link rel="prev" title="cartographer/sensor/range_data.h" href="range_data.html" />
+   
+  <link rel="stylesheet" href="../../_static/custom.css" type="text/css" />
+  
+
+  
+  
+
+  </head><body>
+  
+
+    <div class="document">
+      <div class="documentwrapper">
+        <div class="bodywrapper">
+          
+
+          <div class="body" role="main">
+            
+  <section id="cartographer-sensor-data-h">
+<h1>cartographer/sensor/data.h<a class="headerlink" href="#cartographer-sensor-data-h" title="Link to this heading">¶</a></h1>
+<section id="overview">
+<h2>Overview<a class="headerlink" href="#overview" title="Link to this heading">¶</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">Data</span></code> is the abstract base class for all sensor data types in Cartographer. It provides a common interface for timestamp access, sensor identification, and dispatching to trajectory builders.</p>
+</section>
+<section id="class-cartographer-sensor-data">
+<h2>Class: <code class="docutils literal notranslate"><span class="pre">cartographer::sensor::Data</span></code><a class="headerlink" href="#class-cartographer-sensor-data" title="Link to this heading">¶</a></h2>
+<section id="interface">
+<h3>Interface<a class="headerlink" href="#interface" title="Link to this heading">¶</a></h3>
+<div class="highlight-cpp notranslate"><div class="highlight"><pre><span></span><span class="k">class</span><span class="w"> </span><span class="nc">Data</span><span class="w"> </span><span class="p">{</span>
+<span class="w"> </span><span class="k">public</span><span class="o">:</span>
+<span class="w">  </span><span class="k">explicit</span><span class="w"> </span><span class="n">Data</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">string</span><span class="o">&amp;</span><span class="w"> </span><span class="n">sensor_id</span><span class="p">);</span>
+<span class="w">  </span><span class="k">virtual</span><span class="w"> </span><span class="o">~</span><span class="n">Data</span><span class="p">()</span><span class="w"> </span><span class="p">{}</span>
+
+<span class="w">  </span><span class="k">virtual</span><span class="w"> </span><span class="n">common</span><span class="o">::</span><span class="n">Time</span><span class="w"> </span><span class="n">GetTime</span><span class="p">()</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">  </span><span class="k">const</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">string</span><span class="o">&amp;</span><span class="w"> </span><span class="nf">GetSensorId</span><span class="p">()</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="n">sensor_id_</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
+<span class="w">  </span>
+<span class="w">  </span><span class="k">virtual</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">AddToTrajectoryBuilder</span><span class="p">(</span>
+<span class="w">      </span><span class="n">mapping</span><span class="o">::</span><span class="n">TrajectoryBuilderInterface</span><span class="o">*</span><span class="w"> </span><span class="n">trajectory_builder</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+
+<span class="w"> </span><span class="k">protected</span><span class="o">:</span>
+<span class="w">  </span><span class="k">const</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">string</span><span class="w"> </span><span class="n">sensor_id_</span><span class="p">;</span>
+<span class="p">};</span>
+</pre></div>
+</div>
+</section>
+<section id="members">
+<h3>Members<a class="headerlink" href="#members" title="Link to this heading">¶</a></h3>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">sensor_id_</span></code> — Unique identifier for this sensor (e.g., “laser”, “imu”)</p></li>
+</ul>
+</section>
+<section id="pure-virtual-methods">
+<h3>Pure Virtual Methods<a class="headerlink" href="#pure-virtual-methods" title="Link to this heading">¶</a></h3>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">GetTime()</span></code> — Returns the measurement timestamp</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">AddToTrajectoryBuilder()</span></code> — Dispatches data to the appropriate trajectory builder method</p></li>
+</ul>
+</section>
+</section>
+<section id="concrete-data-types">
+<h2>Concrete Data Types<a class="headerlink" href="#concrete-data-types" title="Link to this heading">¶</a></h2>
+<section id="rangedata">
+<h3>RangeData<a class="headerlink" href="#rangedata" title="Link to this heading">¶</a></h3>
+<div class="highlight-cpp notranslate"><div class="highlight"><pre><span></span><span class="k">class</span><span class="w"> </span><span class="nc">RangeData</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="k">public</span><span class="w"> </span><span class="n">Data</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="c1">// sensor::RangeData origin, returns, misses</span>
+<span class="w">  </span><span class="kt">void</span><span class="w"> </span><span class="nf">AddToTrajectoryBuilder</span><span class="p">(</span><span class="n">TrajectoryBuilderInterface</span><span class="o">*</span><span class="w"> </span><span class="n">tb</span><span class="p">)</span><span class="w"> </span><span class="k">override</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">tb</span><span class="o">-&gt;</span><span class="n">AddRangeData</span><span class="p">(</span><span class="n">sensor_id_</span><span class="p">,</span><span class="w"> </span><span class="n">time_</span><span class="p">,</span><span class="w"> </span><span class="n">range_data_</span><span class="p">);</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">};</span>
+</pre></div>
+</div>
+</section>
+<section id="imudata">
+<h3>ImuData<a class="headerlink" href="#imudata" title="Link to this heading">¶</a></h3>
+<div class="highlight-cpp notranslate"><div class="highlight"><pre><span></span><span class="k">class</span><span class="w"> </span><span class="nc">ImuData</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="k">public</span><span class="w"> </span><span class="n">Data</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="c1">// Eigen::Vector3d linear_acceleration, angular_velocity</span>
+<span class="w">  </span><span class="kt">void</span><span class="w"> </span><span class="nf">AddToTrajectoryBuilder</span><span class="p">(</span><span class="n">TrajectoryBuilderInterface</span><span class="o">*</span><span class="w"> </span><span class="n">tb</span><span class="p">)</span><span class="w"> </span><span class="k">override</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">tb</span><span class="o">-&gt;</span><span class="n">AddImuData</span><span class="p">(</span><span class="n">sensor_id_</span><span class="p">,</span><span class="w"> </span><span class="n">time_</span><span class="p">,</span><span class="w"> </span><span class="n">imu_data_</span><span class="p">);</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">};</span>
+</pre></div>
+</div>
+</section>
+<section id="odometrydata">
+<h3>OdometryData<a class="headerlink" href="#odometrydata" title="Link to this heading">¶</a></h3>
+<div class="highlight-cpp notranslate"><div class="highlight"><pre><span></span><span class="k">class</span><span class="w"> </span><span class="nc">OdometryData</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="k">public</span><span class="w"> </span><span class="n">Data</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="c1">// transform::Rigid3d pose</span>
+<span class="w">  </span><span class="kt">void</span><span class="w"> </span><span class="nf">AddToTrajectoryBuilder</span><span class="p">(</span><span class="n">TrajectoryBuilderInterface</span><span class="o">*</span><span class="w"> </span><span class="n">tb</span><span class="p">)</span><span class="w"> </span><span class="k">override</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">tb</span><span class="o">-&gt;</span><span class="n">AddOdometryData</span><span class="p">(</span><span class="n">sensor_id_</span><span class="p">,</span><span class="w"> </span><span class="n">time_</span><span class="p">,</span><span class="w"> </span><span class="n">odometry_data_</span><span class="p">);</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">};</span>
+</pre></div>
+</div>
+</section>
+<section id="fixedframeposedata">
+<h3>FixedFramePoseData<a class="headerlink" href="#fixedframeposedata" title="Link to this heading">¶</a></h3>
+<div class="highlight-cpp notranslate"><div class="highlight"><pre><span></span><span class="k">class</span><span class="w"> </span><span class="nc">FixedFramePoseData</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="k">public</span><span class="w"> </span><span class="n">Data</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="c1">// transform::Rigid3d pose (in fixed frame, e.g., GPS)</span>
+<span class="w">  </span><span class="kt">void</span><span class="w"> </span><span class="nf">AddToTrajectoryBuilder</span><span class="p">(</span><span class="n">TrajectoryBuilderInterface</span><span class="o">*</span><span class="w"> </span><span class="n">tb</span><span class="p">)</span><span class="w"> </span><span class="k">override</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">tb</span><span class="o">-&gt;</span><span class="n">AddFixedFramePoseData</span><span class="p">(</span><span class="n">sensor_id_</span><span class="p">,</span><span class="w"> </span><span class="n">time_</span><span class="p">,</span><span class="w"> </span><span class="n">pose_</span><span class="p">);</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">};</span>
+</pre></div>
+</div>
+</section>
+<section id="landmarkdata">
+<h3>LandmarkData<a class="headerlink" href="#landmarkdata" title="Link to this heading">¶</a></h3>
+<div class="highlight-cpp notranslate"><div class="highlight"><pre><span></span><span class="k">class</span><span class="w"> </span><span class="nc">LandmarkData</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="k">public</span><span class="w"> </span><span class="n">Data</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="c1">// std::vector&lt;LandmarkObservation&gt; observations</span>
+<span class="w">  </span><span class="kt">void</span><span class="w"> </span><span class="nf">AddToTrajectoryBuilder</span><span class="p">(</span><span class="n">TrajectoryBuilderInterface</span><span class="o">*</span><span class="w"> </span><span class="n">tb</span><span class="p">)</span><span class="w"> </span><span class="k">override</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">tb</span><span class="o">-&gt;</span><span class="n">AddLandmarkData</span><span class="p">(</span><span class="n">sensor_id_</span><span class="p">,</span><span class="w"> </span><span class="n">time_</span><span class="p">,</span><span class="w"> </span><span class="n">landmark_data_</span><span class="p">);</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">};</span>
+</pre></div>
+</div>
+</section>
+</section>
+<section id="dispatchable-wrapper">
+<h2>Dispatchable Wrapper<a class="headerlink" href="#dispatchable-wrapper" title="Link to this heading">¶</a></h2>
+<p>For the sensor collator, data is wrapped in <code class="docutils literal notranslate"><span class="pre">Dispatchable</span></code>:</p>
+<div class="highlight-cpp notranslate"><div class="highlight"><pre><span></span><span class="k">template</span><span class="w"> </span><span class="o">&lt;</span><span class="k">typename</span><span class="w"> </span><span class="nc">T</span><span class="o">&gt;</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">Dispatchable</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="k">public</span><span class="w"> </span><span class="n">Data</span><span class="w"> </span><span class="p">{</span>
+<span class="w"> </span><span class="k">public</span><span class="o">:</span>
+<span class="w">  </span><span class="n">Dispatchable</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">string</span><span class="o">&amp;</span><span class="w"> </span><span class="n">sensor_id</span><span class="p">,</span><span class="w"> </span><span class="n">common</span><span class="o">::</span><span class="n">Time</span><span class="w"> </span><span class="n">time</span><span class="p">,</span><span class="w"> </span><span class="n">T</span><span class="w"> </span><span class="n">data</span><span class="p">)</span>
+<span class="w">      </span><span class="o">:</span><span class="w"> </span><span class="n">Data</span><span class="p">(</span><span class="n">sensor_id</span><span class="p">),</span><span class="w"> </span><span class="n">time_</span><span class="p">(</span><span class="n">time</span><span class="p">),</span><span class="w"> </span><span class="n">data_</span><span class="p">(</span><span class="n">std</span><span class="o">::</span><span class="n">move</span><span class="p">(</span><span class="n">data</span><span class="p">))</span><span class="w"> </span><span class="p">{}</span>
+
+<span class="w">  </span><span class="n">common</span><span class="o">::</span><span class="n">Time</span><span class="w"> </span><span class="n">GetTime</span><span class="p">()</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="k">override</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="n">time_</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
+<span class="w">  </span>
+<span class="w">  </span><span class="kt">void</span><span class="w"> </span><span class="n">AddToTrajectoryBuilder</span><span class="p">(</span><span class="n">TrajectoryBuilderInterface</span><span class="o">*</span><span class="w"> </span><span class="n">tb</span><span class="p">)</span><span class="w"> </span><span class="k">override</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="c1">// Uses type-specific dispatch</span>
+<span class="w">    </span><span class="n">AddToTrajectoryBuilderImpl</span><span class="p">(</span><span class="n">tb</span><span class="p">,</span><span class="w"> </span><span class="n">data_</span><span class="p">);</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w"> </span><span class="k">private</span><span class="o">:</span>
+<span class="w">  </span><span class="n">common</span><span class="o">::</span><span class="n">Time</span><span class="w"> </span><span class="n">time_</span><span class="p">;</span>
+<span class="w">  </span><span class="n">T</span><span class="w"> </span><span class="n">data_</span><span class="p">;</span>
+<span class="p">};</span>
+</pre></div>
+</div>
+</section>
+<section id="factory-functions">
+<h2>Factory Functions<a class="headerlink" href="#factory-functions" title="Link to this heading">¶</a></h2>
+<div class="highlight-cpp notranslate"><div class="highlight"><pre><span></span><span class="k">template</span><span class="w"> </span><span class="o">&lt;</span><span class="k">typename</span><span class="w"> </span><span class="nc">T</span><span class="o">&gt;</span>
+<span class="n">std</span><span class="o">::</span><span class="n">unique_ptr</span><span class="o">&lt;</span><span class="n">Data</span><span class="o">&gt;</span><span class="w"> </span><span class="n">MakeDispatchable</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">string</span><span class="o">&amp;</span><span class="w"> </span><span class="n">sensor_id</span><span class="p">,</span>
+<span class="w">                                       </span><span class="n">common</span><span class="o">::</span><span class="n">Time</span><span class="w"> </span><span class="n">time</span><span class="p">,</span><span class="w"> </span><span class="n">T</span><span class="w"> </span><span class="n">data</span><span class="p">);</span>
+</pre></div>
+</div>
+<p>Creates a <code class="docutils literal notranslate"><span class="pre">Dispatchable&lt;T&gt;</span></code> wrapping the sensor data.</p>
+</section>
+<section id="usage">
+<h2>Usage<a class="headerlink" href="#usage" title="Link to this heading">¶</a></h2>
+<div class="highlight-cpp notranslate"><div class="highlight"><pre><span></span><span class="c1">// Create sensor data</span>
+<span class="k">auto</span><span class="w"> </span><span class="n">range_data</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">sensor</span><span class="o">::</span><span class="n">RangeData</span><span class="p">{</span><span class="n">origin</span><span class="p">,</span><span class="w"> </span><span class="n">returns</span><span class="p">,</span><span class="w"> </span><span class="n">misses</span><span class="p">};</span>
+<span class="k">auto</span><span class="w"> </span><span class="n">dispatchable</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">sensor</span><span class="o">::</span><span class="n">MakeDispatchable</span><span class="p">(</span><span class="s">&quot;laser&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">time</span><span class="p">,</span><span class="w"> </span><span class="n">range_data</span><span class="p">);</span>
+
+<span class="c1">// Add to trajectory builder (via collator or directly)</span>
+<span class="n">trajectory_builder</span><span class="o">-&gt;</span><span class="n">AddSensorData</span><span class="p">(</span><span class="s">&quot;laser&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">move</span><span class="p">(</span><span class="n">dispatchable</span><span class="p">));</span>
+
+<span class="c1">// The Data&#39;s AddToTrajectoryBuilder calls:</span>
+<span class="c1">// trajectory_builder-&gt;AddRangeData(&quot;laser&quot;, time, range_data);</span>
+</pre></div>
+</div>
+</section>
+<section id="sensor-id-convention">
+<h2>Sensor ID Convention<a class="headerlink" href="#sensor-id-convention" title="Link to this heading">¶</a></h2>
+<p>Sensor IDs are pairs: <code class="docutils literal notranslate"><span class="pre">{type,</span> <span class="pre">id}</span></code> where type is one of:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">&quot;rangefinder&quot;</span></code> — Lidar, depth camera</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">&quot;imu&quot;</span></code> — Inertial measurement unit</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">&quot;odometer&quot;</span></code> — Wheel odometry</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">&quot;fixed_frame_pose&quot;</span></code> — GPS, VIO, external pose</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">&quot;landmark&quot;</span></code> — Visual landmarks, fiducials</p></li>
+</ul>
+<p>Example: <code class="docutils literal notranslate"><span class="pre">{&quot;rangefinder&quot;,</span> <span class="pre">&quot;velodyne_top&quot;}</span></code>, <code class="docutils literal notranslate"><span class="pre">{&quot;imu&quot;,</span> <span class="pre">&quot;imu_0&quot;}</span></code></p>
+</section>
+<section id="see-also">
+<h2>See Also<a class="headerlink" href="#see-also" title="Link to this heading">¶</a></h2>
+<ul class="simple">
+<li><p><a class="reference internal" href="range_data.html"><span class="std std-doc">RangeData</span></a> — Lidar scan data</p></li>
+<li><p><a class="reference internal" href="imu_data.html"><span class="std std-doc">ImuData</span></a> — IMU measurements</p></li>
+<li><p><a class="reference internal" href="internal/collator.html"><span class="std std-doc">Collator</span></a> — Multi-sensor synchronization</p></li>
+</ul>
+</section>
+</section>
+
+
+          </div>
+          
+        </div>
+      </div>
+      <div class="sphinxsidebar" role="navigation" aria-label="Main">
+        <div class="sphinxsidebarwrapper">
+<h1 class="logo"><a href="../../index.html">Project name not set</a></h1>
+
+
+
+
+
+
+
+
+
+<search id="searchbox" style="display: none" role="search">
+    <div class="searchformwrapper">
+    <form class="search" action="../../search.html" method="get">
+      <input type="text" name="q" aria-labelledby="searchlabel" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Search"/>
+      <input type="submit" value="Go" />
+    </form>
+    </div>
+</search>
+<script>document.getElementById('searchbox').style.display = "block"</script><h3>Navigation</h3>
+<p class="caption" role="heading"><span class="caption-text">Repositories</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="../overview.html">Cartographer Overview</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../overview.html#core-architecture">Core Architecture</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../overview.html#configuration-system">Configuration System</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../overview.html#data-flow">Data Flow</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../overview.html#supported-platforms">Supported Platforms</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../overview.html#key-design-principles">Key Design Principles</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../overview.html#cross-references">Cross-References</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="../overview.html#contents">Contents</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../cartographer_ros/cartographer_ros/overview.html">cartographer_ros</a></li>
+</ul>
+
+<div class="relations">
+<h3>Related Topics</h3>
+<ul>
+  <li><a href="../../index.html">Documentation overview</a><ul>
+  <li><a href="../overview.html">Cartographer Overview</a><ul>
+      <li>Previous: <a href="range_data.html" title="previous chapter">cartographer/sensor/range_data.h</a></li>
+      <li>Next: <a href="imu_data.html" title="next chapter">cartographer/sensor/imu_data.h</a></li>
+  </ul></li>
+  </ul></li>
+</ul>
+</div>
+
+
+
+
+
+
+
+
+        </div>
+      </div>
+      <div class="clearer"></div>
+    </div>
+    <div class="footer">
+      &#169;.
+      
+      |
+      Powered by <a href="https://www.sphinx-doc.org/">Sphinx 9.1.0</a>
+      &amp; <a href="https://alabaster.readthedocs.io">Alabaster 1.0.0</a>
+      
+      |
+      <a href="../../_sources/cartographer/sensor/data.md.txt"
+          rel="nofollow">Page source</a>
+    </div>
+
+    
+
+    
+  </body>
+</html>

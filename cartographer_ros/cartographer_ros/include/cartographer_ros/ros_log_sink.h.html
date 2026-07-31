@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+
+<html lang="en" data-content_root="../../../../">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>ros_log_sink.h &#8212; Project name not set  documentation</title>
+    <link rel="stylesheet" type="text/css" href="../../../../_static/pygments.css?v=5ecbeea2" />
+    <link rel="stylesheet" type="text/css" href="../../../../_static/basic.css?v=b08954a9" />
+    <link rel="stylesheet" type="text/css" href="../../../../_static/alabaster.css?v=27fed22d" />
+    <script src="../../../../_static/documentation_options.js?v=5929fcd5"></script>
+    <script src="../../../../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <link rel="index" title="Index" href="../../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../../search.html" />
+    <link rel="next" title="ros_map.h" href="ros_map.h.html" />
+    <link rel="prev" title="playable_bag.h" href="playable_bag.h.html" />
+   
+  <link rel="stylesheet" href="../../../../_static/custom.css" type="text/css" />
+  
+
+  
+  
+
+  </head><body>
+  
+
+    <div class="document">
+      <div class="documentwrapper">
+        <div class="bodywrapper">
+          
+
+          <div class="body" role="main">
+            
+  <section id="ros-log-sink-h">
+<h1>ros_log_sink.h<a class="headerlink" href="#ros-log-sink-h" title="Link to this heading">¶</a></h1>
+<p><code class="docutils literal notranslate"><span class="pre">ros_log_sink.h</span></code> declares the <code class="docutils literal notranslate"><span class="pre">RosLogSink</span></code> class, which routes Google glog
+log output into ROS 2 logging. It is implemented in <code class="docutils literal notranslate"><span class="pre">src/ros_log_sink.cpp</span></code>.</p>
+<section id="purpose">
+<h2>Purpose<a class="headerlink" href="#purpose" title="Link to this heading">¶</a></h2>
+<p>Cartographer and this package use Google’s glog for logging. On a ROS 2
+system, users expect log messages to appear via the standard ROS logging
+(<code class="docutils literal notranslate"><span class="pre">/rosout</span></code>, console output). <code class="docutils literal notranslate"><span class="pre">RosLogSink</span></code> is a <code class="docutils literal notranslate"><span class="pre">google::LogSink</span></code> that
+forwards each glog record to <code class="docutils literal notranslate"><span class="pre">RCLCPP</span></code> log macros so all logs end up in the
+ROS logging system.</p>
+</section>
+<section id="behavior">
+<h2>Behavior<a class="headerlink" href="#behavior" title="Link to this heading">¶</a></h2>
+<ul class="simple">
+<li><p>The constructor installs the sink on the glog logging system and disables
+glog’s own stderr output to avoid duplicate printing.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">send(...)</span></code> is called by glog for every log record; the implementation maps
+the glog severity level (<code class="docutils literal notranslate"><span class="pre">INFO</span></code>, <code class="docutils literal notranslate"><span class="pre">WARNING</span></code>, <code class="docutils literal notranslate"><span class="pre">ERROR</span></code>, <code class="docutils literal notranslate"><span class="pre">FATAL</span></code>) onto the
+corresponding <code class="docutils literal notranslate"><span class="pre">rclcpp</span></code> severity and logs the message with the caller’s
+source file and line.</p></li>
+<li><p>The destructor removes the sink from glog, restoring normal logging when
+the node shuts down.</p></li>
+</ul>
+</section>
+<section id="usage">
+<h2>Usage<a class="headerlink" href="#usage" title="Link to this heading">¶</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">RosLogSink</span></code> is instantiated at the start of the node executables (e.g.
+<code class="docutils literal notranslate"><span class="pre">node_main.cpp</span></code>) so that all Cartographer logging during the node’s lifetime
+is captured by ROS logging.</p>
+</section>
+</section>
+
+
+          </div>
+          
+        </div>
+      </div>
+      <div class="sphinxsidebar" role="navigation" aria-label="Main">
+        <div class="sphinxsidebarwrapper">
+<h1 class="logo"><a href="../../../../index.html">Project name not set</a></h1>
+
+
+
+
+
+
+
+
+
+<search id="searchbox" style="display: none" role="search">
+    <div class="searchformwrapper">
+    <form class="search" action="../../../../search.html" method="get">
+      <input type="text" name="q" aria-labelledby="searchlabel" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Search"/>
+      <input type="submit" value="Go" />
+    </form>
+    </div>
+</search>
+<script>document.getElementById('searchbox').style.display = "block"</script><h3>Navigation</h3>
+<p class="caption" role="heading"><span class="caption-text">Repositories</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../../../../cartographer/overview.html">Cartographer Overview</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../../overview.html">cartographer_ros</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../../overview.html#purpose">Purpose</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../overview.html#components">Components</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../overview.html#repository-layout">Repository Layout</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../overview.html#cross-references">Cross-References</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="../../overview.html#contents">Contents</a></li>
+</ul>
+</li>
+</ul>
+
+<div class="relations">
+<h3>Related Topics</h3>
+<ul>
+  <li><a href="../../../../index.html">Documentation overview</a><ul>
+  <li><a href="../../overview.html">cartographer_ros</a><ul>
+      <li>Previous: <a href="playable_bag.h.html" title="previous chapter">playable_bag.h</a></li>
+      <li>Next: <a href="ros_map.h.html" title="next chapter">ros_map.h</a></li>
+  </ul></li>
+  </ul></li>
+</ul>
+</div>
+
+
+
+
+
+
+
+
+        </div>
+      </div>
+      <div class="clearer"></div>
+    </div>
+    <div class="footer">
+      &#169;.
+      
+      |
+      Powered by <a href="https://www.sphinx-doc.org/">Sphinx 9.1.0</a>
+      &amp; <a href="https://alabaster.readthedocs.io">Alabaster 1.0.0</a>
+      
+      |
+      <a href="../../../../_sources/cartographer_ros/cartographer_ros/include/cartographer_ros/ros_log_sink.h.md.txt"
+          rel="nofollow">Page source</a>
+    </div>
+
+    
+
+    
+  </body>
+</html>

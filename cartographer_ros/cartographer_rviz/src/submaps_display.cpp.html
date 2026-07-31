@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+
+<html lang="en" data-content_root="../../../">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>submaps_display.cpp &#8212; Project name not set  documentation</title>
+    <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=5ecbeea2" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/basic.css?v=b08954a9" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/alabaster.css?v=27fed22d" />
+    <script src="../../../_static/documentation_options.js?v=5929fcd5"></script>
+    <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <link rel="index" title="Index" href="../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../search.html" />
+    <link rel="next" title="drawable_submap.cpp" href="drawable_submap.cpp.html" />
+    <link rel="prev" title="ogre_slice.h — OgreSlice class" href="../include/cartographer_rviz/ogre_slice.h.html" />
+   
+  <link rel="stylesheet" href="../../../_static/custom.css" type="text/css" />
+  
+
+  
+  
+
+  </head><body>
+  
+
+    <div class="document">
+      <div class="documentwrapper">
+        <div class="bodywrapper">
+          
+
+          <div class="body" role="main">
+            
+  <section id="submaps-display-cpp">
+<h1>submaps_display.cpp<a class="headerlink" href="#submaps-display-cpp" title="Link to this heading">¶</a></h1>
+<p><code class="docutils literal notranslate"><span class="pre">src/submaps_display.cpp</span></code> implements the <code class="docutils literal notranslate"><span class="pre">SubmapsDisplay</span></code> plugin and the <code class="docutils literal notranslate"><span class="pre">Trajectory</span></code> helper struct declared in <code class="docutils literal notranslate"><span class="pre">submaps_display.h</span></code>. It is the main entry point of the package and is registered as an RViz display plugin at the bottom:</p>
+<div class="highlight-cpp notranslate"><div class="highlight"><pre><span></span><span class="n">PLUGINLIB_EXPORT_CLASS</span><span class="p">(</span><span class="n">cartographer_rviz</span><span class="o">::</span><span class="n">SubmapsDisplay</span><span class="p">,</span><span class="w"> </span><span class="n">rviz_common</span><span class="o">::</span><span class="n">Display</span><span class="p">)</span>
+</pre></div>
+</div>
+<section id="constants">
+<h2>Constants<a class="headerlink" href="#constants" title="Link to this heading">¶</a></h2>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">kMaxOnGoingRequestsPerTrajectory</span> <span class="pre">=</span> <span class="pre">6</span></code> — caps concurrent texture queries per trajectory.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">kMaterialsDirectory</span></code>, <code class="docutils literal notranslate"><span class="pre">kGlsl120Directory</span></code>, <code class="docutils literal notranslate"><span class="pre">kScriptsDirectory</span></code> — sub-paths under the installed package share directory used to locate the OGRE resources.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">kDefaultTrackingFrame</span> <span class="pre">=</span> <span class="pre">&quot;base_link&quot;</span></code> — default tracking frame.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">kDefaultSubmapQueryServiceName</span> <span class="pre">=</span> <span class="pre">&quot;/submap_query&quot;</span></code> — default service used to fetch textures.</p></li>
+</ul>
+</section>
+<section id="constructor">
+<h2>Constructor<a class="headerlink" href="#constructor" title="Link to this heading">¶</a></h2>
+<p>The constructor sets up the RViz properties:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">Submap</span> <span class="pre">query</span> <span class="pre">service</span></code> (StringProperty) — triggers <code class="docutils literal notranslate"><span class="pre">Reset()</span></code> when changed.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">Tracking</span> <span class="pre">frame</span></code> (StringProperty) — used for fading out submaps.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">High</span> <span class="pre">Resolution</span></code> (BoolProperty, default <code class="docutils literal notranslate"><span class="pre">true</span></code>) and <code class="docutils literal notranslate"><span class="pre">Low</span> <span class="pre">Resolution</span></code> (BoolProperty, default <code class="docutils literal notranslate"><span class="pre">false</span></code>) — both connected to <code class="docutils literal notranslate"><span class="pre">ResolutionToggled()</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">Submaps</span></code> category with <code class="docutils literal notranslate"><span class="pre">All</span></code> and <code class="docutils literal notranslate"><span class="pre">All</span> <span class="pre">Submap</span> <span class="pre">Pose</span> <span class="pre">Markers</span></code> toggles.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">Fade-out</span> <span class="pre">distance</span></code> (FloatProperty, default <code class="docutils literal notranslate"><span class="pre">1.f</span></code>).</p></li>
+</ul>
+<p>It creates a mutually-exclusive callback group and a dedicated <code class="docutils literal notranslate"><span class="pre">SingleThreadedExecutor</span></code>, then creates the <code class="docutils literal notranslate"><span class="pre">SubmapQuery</span></code> service client (QoS defaults differ by <code class="docutils literal notranslate"><span class="pre">rclcpp</span></code> version). It registers the package’s <code class="docutils literal notranslate"><span class="pre">ogre_media/materials</span></code>, <code class="docutils literal notranslate"><span class="pre">.../glsl120</span></code>, and <code class="docutils literal notranslate"><span class="pre">.../scripts</span></code> directories with the OGRE resource manager and initialises the resource groups. Finally it creates a TF2 buffer and transform listener.</p>
+</section>
+<section id="lifecycle">
+<h2>Lifecycle<a class="headerlink" href="#lifecycle" title="Link to this heading">¶</a></h2>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">onInitialize()</span></code> calls the base class, creates the <code class="docutils literal notranslate"><span class="pre">map_node_</span></code> scene node at the root, and creates the client.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">reset()</span></code> clears the client and all trajectories, then re-creates the client.</p></li>
+<li><p>The destructor resets the client, clears trajectories, and destroys <code class="docutils literal notranslate"><span class="pre">map_node_</span></code>.</p></li>
+</ul>
+</section>
+<section id="processmessage">
+<h2>processMessage<a class="headerlink" href="#processmessage" title="Link to this heading">¶</a></h2>
+<p>Called for every <code class="docutils literal notranslate"><span class="pre">SubmapList</span></code> message:</p>
+<ol class="arabic simple">
+<li><p>Records the map frame from the header.</p></li>
+<li><p>If any listed submap reports a version older than what is already displayed (meaning the Cartographer node was relaunched), all trajectories are cleared.</p></li>
+<li><p>For every <code class="docutils literal notranslate"><span class="pre">SubmapEntry</span></code>, it creates a <code class="docutils literal notranslate"><span class="pre">Trajectory</span></code> (if new) and a <code class="docutils literal notranslate"><span class="pre">DrawableSubmap</span></code> (if new), enabling the high/low resolution slices per the current property values, and calls <code class="docutils literal notranslate"><span class="pre">Update()</span></code> with the header and entry.</p></li>
+<li><p>Trajectories and submaps no longer present in the message are removed.</p></li>
+</ol>
+</section>
+<section id="update">
+<h2>update<a class="headerlink" href="#update" title="Link to this heading">¶</a></h2>
+<p>Called each render frame:</p>
+<ul class="simple">
+<li><p>Iterates trajectories, counting in-flight queries, and calls <code class="docutils literal notranslate"><span class="pre">MaybeFetchTexture()</span></code> on submaps in reverse order until <code class="docutils literal notranslate"><span class="pre">kMaxOnGoingRequestsPerTrajectory</span></code> is reached.</p></li>
+<li><p>Looks up the transform from the map frame to the tracking frame (with a 100 ms timeout) and calls <code class="docutils literal notranslate"><span class="pre">SetAlpha()</span></code> on every submap to fade by z distance; logs a warning if the transform fails.</p></li>
+<li><p>Applies the map-frame-to-fixed-frame transform to <code class="docutils literal notranslate"><span class="pre">map_node_</span></code>.</p></li>
+</ul>
+</section>
+<section id="property-toggles">
+<h2>Property toggles<a class="headerlink" href="#property-toggles" title="Link to this heading">¶</a></h2>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">AllEnabledToggled()</span></code> / <code class="docutils literal notranslate"><span class="pre">PoseMarkersEnabledToggled()</span></code> propagate the global toggles to all trajectories.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">ResolutionToggled()</span></code> sets slice visibility on every submap.</p></li>
+</ul>
+</section>
+<section id="trajectory">
+<h2>Trajectory<a class="headerlink" href="#trajectory" title="Link to this heading">¶</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">Trajectory::Trajectory(...)</span></code> moves the visibility property in, connects its <code class="docutils literal notranslate"><span class="pre">changed()</span></code> signal to <code class="docutils literal notranslate"><span class="pre">AllEnabledToggled()</span></code>, and adds a <code class="docutils literal notranslate"><span class="pre">Submap</span> <span class="pre">Pose</span> <span class="pre">Markers</span></code> child property connected to <code class="docutils literal notranslate"><span class="pre">PoseMarkersEnabledToggled()</span></code>. Both slots propagate the toggle to each <code class="docutils literal notranslate"><span class="pre">DrawableSubmap</span></code> in the trajectory.</p>
+</section>
+</section>
+
+
+          </div>
+          
+        </div>
+      </div>
+      <div class="sphinxsidebar" role="navigation" aria-label="Main">
+        <div class="sphinxsidebarwrapper">
+<h1 class="logo"><a href="../../../index.html">Project name not set</a></h1>
+
+
+
+
+
+
+
+
+
+<search id="searchbox" style="display: none" role="search">
+    <div class="searchformwrapper">
+    <form class="search" action="../../../search.html" method="get">
+      <input type="text" name="q" aria-labelledby="searchlabel" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Search"/>
+      <input type="submit" value="Go" />
+    </form>
+    </div>
+</search>
+<script>document.getElementById('searchbox').style.display = "block"</script><h3>Navigation</h3>
+<p class="caption" role="heading"><span class="caption-text">Repositories</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../../../cartographer/overview.html">Cartographer Overview</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../../cartographer_ros/overview.html">cartographer_ros</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../../cartographer_ros/overview.html#purpose">Purpose</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../cartographer_ros/overview.html#components">Components</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../cartographer_ros/overview.html#repository-layout">Repository Layout</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../cartographer_ros/overview.html#cross-references">Cross-References</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="../../cartographer_ros/overview.html#contents">Contents</a></li>
+</ul>
+</li>
+</ul>
+
+<div class="relations">
+<h3>Related Topics</h3>
+<ul>
+  <li><a href="../../../index.html">Documentation overview</a><ul>
+  <li><a href="../../cartographer_ros/overview.html">cartographer_ros</a><ul>
+  <li><a href="../index.html">cartographer_rviz</a><ul>
+      <li>Previous: <a href="../include/cartographer_rviz/ogre_slice.h.html" title="previous chapter">ogre_slice.h — OgreSlice class</a></li>
+      <li>Next: <a href="drawable_submap.cpp.html" title="next chapter">drawable_submap.cpp</a></li>
+  </ul></li>
+  </ul></li>
+  </ul></li>
+</ul>
+</div>
+
+
+
+
+
+
+
+
+        </div>
+      </div>
+      <div class="clearer"></div>
+    </div>
+    <div class="footer">
+      &#169;.
+      
+      |
+      Powered by <a href="https://www.sphinx-doc.org/">Sphinx 9.1.0</a>
+      &amp; <a href="https://alabaster.readthedocs.io">Alabaster 1.0.0</a>
+      
+      |
+      <a href="../../../_sources/cartographer_ros/cartographer_rviz/src/submaps_display.cpp.md.txt"
+          rel="nofollow">Page source</a>
+    </div>
+
+    
+
+    
+  </body>
+</html>

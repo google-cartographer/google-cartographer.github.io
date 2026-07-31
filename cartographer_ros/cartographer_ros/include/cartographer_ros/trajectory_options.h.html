@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+
+<html lang="en" data-content_root="../../../../">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>trajectory_options.h &#8212; Project name not set  documentation</title>
+    <link rel="stylesheet" type="text/css" href="../../../../_static/pygments.css?v=5ecbeea2" />
+    <link rel="stylesheet" type="text/css" href="../../../../_static/basic.css?v=b08954a9" />
+    <link rel="stylesheet" type="text/css" href="../../../../_static/alabaster.css?v=27fed22d" />
+    <script src="../../../../_static/documentation_options.js?v=5929fcd5"></script>
+    <script src="../../../../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <link rel="index" title="Index" href="../../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../../search.html" />
+    <link rel="next" title="node_constants.h" href="node_constants.h.html" />
+    <link rel="prev" title="node_options.h" href="node_options.h.html" />
+   
+  <link rel="stylesheet" href="../../../../_static/custom.css" type="text/css" />
+  
+
+  
+  
+
+  </head><body>
+  
+
+    <div class="document">
+      <div class="documentwrapper">
+        <div class="bodywrapper">
+          
+
+          <div class="body" role="main">
+            
+  <section id="trajectory-options-h">
+<h1>trajectory_options.h<a class="headerlink" href="#trajectory-options-h" title="Link to this heading">¶</a></h1>
+<p><code class="docutils literal notranslate"><span class="pre">trajectory_options.h</span></code> declares the <code class="docutils literal notranslate"><span class="pre">TrajectoryOptions</span></code> struct that carries
+the Cartographer SLAM options for a single trajectory. It is implemented in
+<code class="docutils literal notranslate"><span class="pre">src/trajectory_options.cpp</span></code>.</p>
+<section id="purpose">
+<h2>Purpose<a class="headerlink" href="#purpose" title="Link to this heading">¶</a></h2>
+<p>While <code class="docutils literal notranslate"><span class="pre">NodeOptions</span></code> (see <code class="docutils literal notranslate"><span class="pre">node_options.h</span></code>) carries ROS graph options,
+<code class="docutils literal notranslate"><span class="pre">TrajectoryOptions</span></code> carries everything needed to construct a
+<code class="docutils literal notranslate"><span class="pre">cartographer::mapping::proto::TrajectoryBuilderOptions</span></code> — the settings that
+govern how Cartographer builds a trajectory from the incoming sensor data.</p>
+</section>
+<section id="fields">
+<h2>Fields<a class="headerlink" href="#fields" title="Link to this heading">¶</a></h2>
+<p>The struct holds:</p>
+<ul class="simple">
+<li><p><strong>Trajectory builder options</strong>: <code class="docutils literal notranslate"><span class="pre">trajectory_builder_options</span></code> — the
+protobuf options handed to Cartographer’s trajectory builder, including the
+laser-scan and point-cloud options, the submaps options, and the pose-graph
+options.</p></li>
+<li><p><strong>Sensor topics</strong>: <code class="docutils literal notranslate"><span class="pre">topics</span></code> — a <code class="docutils literal notranslate"><span class="pre">TrajectoryOptions::Topics</span></code> nested struct
+holding the scan/point-cloud/imu/odometry/landmark topic names used by this
+trajectory.</p></li>
+<li><p><strong>URDF / TF settings</strong>: <code class="docutils literal notranslate"><span class="pre">urdf_filename</span></code>, <code class="docutils literal notranslate"><span class="pre">tracking_frame</span></code>, <code class="docutils literal notranslate"><span class="pre">published_frame</span></code>
+— the robot model and frame names used to build the TF tree and to decide
+which TF lookups the trajectory performs.</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">use_odometry</span></code></strong> — whether odometry messages are fed to the pose-graph
+constraint computation.</p></li>
+</ul>
+</section>
+<section id="api">
+<h2>API<a class="headerlink" href="#api" title="Link to this heading">¶</a></h2>
+<p>The header provides:</p>
+<ul class="simple">
+<li><p>A default constructor initializing the protobuf options and empty topics.</p></li>
+<li><p>A copy constructor.</p></li>
+<li><p>A friend declaration for the option-loading machinery used in
+<code class="docutils literal notranslate"><span class="pre">node.cpp</span></code> and <code class="docutils literal notranslate"><span class="pre">offline_node.cpp</span></code>.</p></li>
+</ul>
+<p><code class="docutils literal notranslate"><span class="pre">TrajectoryOptions</span></code> is populated by <code class="docutils literal notranslate"><span class="pre">LoadOptions</span></code> (in <code class="docutils literal notranslate"><span class="pre">node.cpp</span></code>) from the
+Lua configuration files described under <code class="docutils literal notranslate"><span class="pre">configuration_files/</span></code>. The Lua
+settings (<code class="docutils literal notranslate"><span class="pre">map_builder</span></code>, <code class="docutils literal notranslate"><span class="pre">trajectory_builder_2d</span></code>, <code class="docutils literal notranslate"><span class="pre">trajectory_builder_3d</span></code>,
+<code class="docutils literal notranslate"><span class="pre">pose_graph</span></code> sections) map onto the protobuf options in this struct.</p>
+</section>
+</section>
+
+
+          </div>
+          
+        </div>
+      </div>
+      <div class="sphinxsidebar" role="navigation" aria-label="Main">
+        <div class="sphinxsidebarwrapper">
+<h1 class="logo"><a href="../../../../index.html">Project name not set</a></h1>
+
+
+
+
+
+
+
+
+
+<search id="searchbox" style="display: none" role="search">
+    <div class="searchformwrapper">
+    <form class="search" action="../../../../search.html" method="get">
+      <input type="text" name="q" aria-labelledby="searchlabel" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Search"/>
+      <input type="submit" value="Go" />
+    </form>
+    </div>
+</search>
+<script>document.getElementById('searchbox').style.display = "block"</script><h3>Navigation</h3>
+<p class="caption" role="heading"><span class="caption-text">Repositories</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../../../../cartographer/overview.html">Cartographer Overview</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../../overview.html">cartographer_ros</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../../overview.html#purpose">Purpose</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../overview.html#components">Components</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../overview.html#repository-layout">Repository Layout</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../overview.html#cross-references">Cross-References</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="../../overview.html#contents">Contents</a></li>
+</ul>
+</li>
+</ul>
+
+<div class="relations">
+<h3>Related Topics</h3>
+<ul>
+  <li><a href="../../../../index.html">Documentation overview</a><ul>
+  <li><a href="../../overview.html">cartographer_ros</a><ul>
+      <li>Previous: <a href="node_options.h.html" title="previous chapter">node_options.h</a></li>
+      <li>Next: <a href="node_constants.h.html" title="next chapter">node_constants.h</a></li>
+  </ul></li>
+  </ul></li>
+</ul>
+</div>
+
+
+
+
+
+
+
+
+        </div>
+      </div>
+      <div class="clearer"></div>
+    </div>
+    <div class="footer">
+      &#169;.
+      
+      |
+      Powered by <a href="https://www.sphinx-doc.org/">Sphinx 9.1.0</a>
+      &amp; <a href="https://alabaster.readthedocs.io">Alabaster 1.0.0</a>
+      
+      |
+      <a href="../../../../_sources/cartographer_ros/cartographer_ros/include/cartographer_ros/trajectory_options.h.md.txt"
+          rel="nofollow">Page source</a>
+    </div>
+
+    
+
+    
+  </body>
+</html>

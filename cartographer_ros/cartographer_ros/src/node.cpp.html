@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+
+<html lang="en" data-content_root="../../../">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>src/node.cpp &#8212; Project name not set  documentation</title>
+    <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=5ecbeea2" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/basic.css?v=b08954a9" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/alabaster.css?v=27fed22d" />
+    <script src="../../../_static/documentation_options.js?v=5929fcd5"></script>
+    <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <link rel="index" title="Index" href="../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../search.html" />
+    <link rel="next" title="src/node_main.cpp" href="node_main.cpp.html" />
+    <link rel="prev" title="metrics/internal/histogram.h" href="../include/cartographer_ros/metrics/internal/histogram.h.html" />
+   
+  <link rel="stylesheet" href="../../../_static/custom.css" type="text/css" />
+  
+
+  
+  
+
+  </head><body>
+  
+
+    <div class="document">
+      <div class="documentwrapper">
+        <div class="bodywrapper">
+          
+
+          <div class="body" role="main">
+            
+  <section id="src-node-cpp">
+<h1>src/node.cpp<a class="headerlink" href="#src-node-cpp" title="Link to this heading">¶</a></h1>
+<p><code class="docutils literal notranslate"><span class="pre">node.cpp</span></code> implements the <code class="docutils literal notranslate"><span class="pre">Node</span></code> class declared in
+<code class="docutils literal notranslate"><span class="pre">include/cartographer_ros/node.h</span></code>. It is the largest and most central source
+file in the package.</p>
+<section id="overview">
+<h2>Overview<a class="headerlink" href="#overview" title="Link to this heading">¶</a></h2>
+<p>This file wires a ROS 2 node around Cartographer’s <code class="docutils literal notranslate"><span class="pre">MapBuilder</span></code>:</p>
+<ul class="simple">
+<li><p>It registers all topic subscriptions (scans, point clouds, IMU, odometry,
+landmarks) whose names come from <code class="docutils literal notranslate"><span class="pre">NodeOptions</span></code> and the Lua configuration.</p></li>
+<li><p>It registers the publishers for the submap list, trajectory node list,
+landmark poses, and pose-graph constraints.</p></li>
+<li><p>It manages the lifecycle of trajectories (start, finish, freeze) and the
+publish loops (submap list, tracked pose, trajectory data).</p></li>
+</ul>
+</section>
+<section id="sensor-subscription-setup">
+<h2>Sensor Subscription Setup<a class="headerlink" href="#sensor-subscription-setup" title="Link to this heading">¶</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">Node</span></code> uses an internal <code class="docutils literal notranslate"><span class="pre">SubscriberState</span></code> per trajectory that groups the
+sensor subscriptions created for that trajectory. For each sensor type the
+code:</p>
+<ul class="simple">
+<li><p>Builds the topic name from the sensor id (e.g. <code class="docutils literal notranslate"><span class="pre">laser_scan</span></code>,
+<code class="docutils literal notranslate"><span class="pre">point_cloud</span></code>, <code class="docutils literal notranslate"><span class="pre">imu</span></code>, <code class="docutils literal notranslate"><span class="pre">odometry</span></code>, <code class="docutils literal notranslate"><span class="pre">landmarks</span></code>).</p></li>
+<li><p>Creates the <code class="docutils literal notranslate"><span class="pre">rclcpp::Subscription</span></code> for that topic with the appropriate
+callback.</p></li>
+<li><p>Records the subscription so it can be cancelled when the trajectory is
+finished or frozen.</p></li>
+</ul>
+<p>The callbacks validate the sensor id against the trajectory’s expected
+<code class="docutils literal notranslate"><span class="pre">SensorId</span></code> set and then delegate to <code class="docutils literal notranslate"><span class="pre">MapBuilderBridge::Handle*Message</span></code>.</p>
+</section>
+<section id="trajectory-lifecycle">
+<h2>Trajectory Lifecycle<a class="headerlink" href="#trajectory-lifecycle" title="Link to this heading">¶</a></h2>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">StartTrajectoryWithDefaultTopics</span></code> starts a trajectory using the
+configuration’s default topics and registers the expected sensor ids from
+the <code class="docutils literal notranslate"><span class="pre">TrajectoryOptions</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">FinishTrajectory</span></code> calls <code class="docutils literal notranslate"><span class="pre">map_builder_bridge_-&gt;FinishTrajectory</span></code>, cancels
+the trajectory’s subscriptions, and records the finished id.</p></li>
+<li><p>State loading (<code class="docutils literal notranslate"><span class="pre">LoadState</span></code>) and serialization (<code class="docutils literal notranslate"><span class="pre">SerializeState</span></code>) are
+delegated to the map builder bridge.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">RunFinalOptimization</span></code> triggers the final pose-graph optimization.</p></li>
+</ul>
+</section>
+<section id="publishing-loops">
+<h2>Publishing Loops<a class="headerlink" href="#publishing-loops" title="Link to this heading">¶</a></h2>
+<p>The node runs periodic timers:</p>
+<ul class="simple">
+<li><p><strong>Submap list timer</strong> — every <code class="docutils literal notranslate"><span class="pre">submap_publish_period_sec</span></code> calls
+<code class="docutils literal notranslate"><span class="pre">MapBuilderBridge::GetSubmapList</span></code> and publishes the <code class="docutils literal notranslate"><span class="pre">SubmapList</span></code> message.</p></li>
+<li><p><strong>Pose timer</strong> — publishes the tracked pose in the odometry frame
+(from the TF tree) on the <code class="docutils literal notranslate"><span class="pre">tracked_pose</span></code> topic.</p></li>
+<li><p><strong>Trajectory timer</strong> — publishes the trajectory node list, landmark poses,
+and constraints for visualization.</p></li>
+</ul>
+<p>These timer callbacks use <code class="docutils literal notranslate"><span class="pre">rclcpp</span></code>’s <code class="docutils literal notranslate"><span class="pre">create_wall_timer</span></code>.</p>
+</section>
+<section id="tf-handling">
+<h2>TF Handling<a class="headerlink" href="#tf-handling" title="Link to this heading">¶</a></h2>
+<p>The node owns a <code class="docutils literal notranslate"><span class="pre">tf2_ros::Buffer</span></code> and a <code class="docutils literal notranslate"><span class="pre">TfBridge</span></code>. At construction it
+optionally seeds the buffer with the fixed transforms from the URDF file
+specified in <code class="docutils literal notranslate"><span class="pre">TrajectoryOptions::urdf_filename</span></code> (via <code class="docutils literal notranslate"><span class="pre">urdf_reader.h</span></code>), so
+<code class="docutils literal notranslate"><span class="pre">LookupToTracking</span></code> works without a live <code class="docutils literal notranslate"><span class="pre">robot_state_publisher</span></code>.</p>
+</section>
+<section id="metrics">
+<h2>Metrics<a class="headerlink" href="#metrics" title="Link to this heading">¶</a></h2>
+<p>When <code class="docutils literal notranslate"><span class="pre">NodeOptions::collect_metrics</span></code> is true, the node constructs a
+<code class="docutils literal notranslate"><span class="pre">metrics::FamilyFactory</span></code> and a <code class="docutils literal notranslate"><span class="pre">cartographer::common::Histogram</span></code> to measure
+the time between consecutive sensor messages, and registers a <code class="docutils literal notranslate"><span class="pre">ReadMetrics</span></code>
+service that returns the current metrics.</p>
+</section>
+<section id="offline-support">
+<h2>Offline Support<a class="headerlink" href="#offline-support" title="Link to this heading">¶</a></h2>
+<p>The same <code class="docutils literal notranslate"><span class="pre">Node</span></code> class is reused by <code class="docutils literal notranslate"><span class="pre">OfflineNode</span></code>; the sensor handlers are
+called directly by the bag replay code instead of by subscriptions. The
+node’s <code class="docutils literal notranslate"><span class="pre">GetMapBuilderBridge</span></code> accessor lets the offline node drive the map
+builder directly.</p>
+</section>
+</section>
+
+
+          </div>
+          
+        </div>
+      </div>
+      <div class="sphinxsidebar" role="navigation" aria-label="Main">
+        <div class="sphinxsidebarwrapper">
+<h1 class="logo"><a href="../../../index.html">Project name not set</a></h1>
+
+
+
+
+
+
+
+
+
+<search id="searchbox" style="display: none" role="search">
+    <div class="searchformwrapper">
+    <form class="search" action="../../../search.html" method="get">
+      <input type="text" name="q" aria-labelledby="searchlabel" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Search"/>
+      <input type="submit" value="Go" />
+    </form>
+    </div>
+</search>
+<script>document.getElementById('searchbox').style.display = "block"</script><h3>Navigation</h3>
+<p class="caption" role="heading"><span class="caption-text">Repositories</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../../../cartographer/overview.html">Cartographer Overview</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../overview.html">cartographer_ros</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../overview.html#purpose">Purpose</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../overview.html#components">Components</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../overview.html#repository-layout">Repository Layout</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../overview.html#cross-references">Cross-References</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="../overview.html#contents">Contents</a></li>
+</ul>
+</li>
+</ul>
+
+<div class="relations">
+<h3>Related Topics</h3>
+<ul>
+  <li><a href="../../../index.html">Documentation overview</a><ul>
+  <li><a href="../overview.html">cartographer_ros</a><ul>
+      <li>Previous: <a href="../include/cartographer_ros/metrics/internal/histogram.h.html" title="previous chapter">metrics/internal/histogram.h</a></li>
+      <li>Next: <a href="node_main.cpp.html" title="next chapter">src/node_main.cpp</a></li>
+  </ul></li>
+  </ul></li>
+</ul>
+</div>
+
+
+
+
+
+
+
+
+        </div>
+      </div>
+      <div class="clearer"></div>
+    </div>
+    <div class="footer">
+      &#169;.
+      
+      |
+      Powered by <a href="https://www.sphinx-doc.org/">Sphinx 9.1.0</a>
+      &amp; <a href="https://alabaster.readthedocs.io">Alabaster 1.0.0</a>
+      
+      |
+      <a href="../../../_sources/cartographer_ros/cartographer_ros/src/node.cpp.md.txt"
+          rel="nofollow">Page source</a>
+    </div>
+
+    
+
+    
+  </body>
+</html>

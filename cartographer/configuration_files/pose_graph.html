@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+
+<html lang="en" data-content_root="../../">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>cartographer/configuration_files/pose_graph.lua &#8212; Project name not set  documentation</title>
+    <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=5ecbeea2" />
+    <link rel="stylesheet" type="text/css" href="../../_static/basic.css?v=b08954a9" />
+    <link rel="stylesheet" type="text/css" href="../../_static/alabaster.css?v=27fed22d" />
+    <script src="../../_static/documentation_options.js?v=5929fcd5"></script>
+    <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" />
+    <link rel="next" title="cartographer/configuration_files/trajectory_builder.lua" href="trajectory_builder.html" />
+    <link rel="prev" title="cartographer/configuration_files/trajectory_builder_3d.lua" href="trajectory_builder_3d.html" />
+   
+  <link rel="stylesheet" href="../../_static/custom.css" type="text/css" />
+  
+
+  
+  
+
+  </head><body>
+  
+
+    <div class="document">
+      <div class="documentwrapper">
+        <div class="bodywrapper">
+          
+
+          <div class="body" role="main">
+            
+  <section id="cartographer-configuration-files-pose-graph-lua">
+<h1>cartographer/configuration_files/pose_graph.lua<a class="headerlink" href="#cartographer-configuration-files-pose-graph-lua" title="Link to this heading">¶</a></h1>
+<section id="overview">
+<h2>Overview<a class="headerlink" href="#overview" title="Link to this heading">¶</a></h2>
+<p>Configuration for global pose graph optimization. Controls loop closure detection, constraint building, and Ceres-based bundle adjustment.</p>
+</section>
+<section id="configuration">
+<h2>Configuration<a class="headerlink" href="#configuration" title="Link to this heading">¶</a></h2>
+<div class="highlight-lua notranslate"><div class="highlight"><pre><span></span><span class="nv">POSE_GRAPH</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="nv">optimize_every_n_nodes</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">90</span><span class="p">,</span>
+<span class="w">  </span><span class="nv">constraint_builder</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nv">sampling_ratio</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">0.3</span><span class="p">,</span>
+<span class="w">    </span><span class="nv">max_constraint_distance</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">15.</span><span class="p">,</span>
+<span class="w">    </span><span class="nv">min_score</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">0.55</span><span class="p">,</span>
+<span class="w">    </span><span class="nv">global_localization_min_score</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">0.6</span><span class="p">,</span>
+<span class="w">    </span><span class="nv">loop_closure_translation_weight</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">1.1e4</span><span class="p">,</span>
+<span class="w">    </span><span class="nv">loop_closure_rotation_weight</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">1e5</span><span class="p">,</span>
+<span class="w">    </span><span class="nv">log_matches</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span>
+<span class="w">    </span><span class="nv">fast_correlative_scan_matcher</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="nv">linear_search_window</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">7.</span><span class="p">,</span>
+<span class="w">      </span><span class="nv">angular_search_window</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">math.rad</span><span class="p">(</span><span class="mf">30.</span><span class="p">),</span>
+<span class="w">      </span><span class="nv">branch_and_bound_depth</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">7</span><span class="p">,</span>
+<span class="w">    </span><span class="p">},</span>
+<span class="w">    </span><span class="nv">ceres_scan_matcher</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="nv">occupied_space_weight</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">20.</span><span class="p">,</span>
+<span class="w">      </span><span class="nv">translation_weight</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">10.</span><span class="p">,</span>
+<span class="w">      </span><span class="nv">rotation_weight</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">1.</span><span class="p">,</span>
+<span class="w">      </span><span class="nv">ceres_solver_options</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="nv">use_nonmonotonic_steps</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span>
+<span class="w">        </span><span class="nv">max_num_iterations</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">10</span><span class="p">,</span>
+<span class="w">        </span><span class="nv">num_threads</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span>
+<span class="w">      </span><span class="p">},</span>
+<span class="w">    </span><span class="p">},</span>
+<span class="w">    </span><span class="nv">fast_correlative_scan_matcher_3d</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="nv">branch_and_bound_depth</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">8</span><span class="p">,</span>
+<span class="w">      </span><span class="nv">full_resolution_depth</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">3</span><span class="p">,</span>
+<span class="w">      </span><span class="nv">min_rotational_score</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">0.77</span><span class="p">,</span>
+<span class="w">      </span><span class="nv">min_low_resolution_score</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">0.55</span><span class="p">,</span>
+<span class="w">      </span><span class="nv">linear_xy_search_window</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">5.</span><span class="p">,</span>
+<span class="w">      </span><span class="nv">linear_z_search_window</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">1.</span><span class="p">,</span>
+<span class="w">      </span><span class="nv">angular_search_window</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">math.rad</span><span class="p">(</span><span class="mf">15.</span><span class="p">),</span>
+<span class="w">    </span><span class="p">},</span>
+<span class="w">    </span><span class="nv">ceres_scan_matcher_3d</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="nv">occupied_space_weight_0</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">5.</span><span class="p">,</span>
+<span class="w">      </span><span class="nv">occupied_space_weight_1</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">30.</span><span class="p">,</span>
+<span class="w">      </span><span class="nv">translation_weight</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">10.</span><span class="p">,</span>
+<span class="w">      </span><span class="nv">rotation_weight</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">1.</span><span class="p">,</span>
+<span class="w">      </span><span class="nv">only_optimize_yaw</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">false</span><span class="p">,</span>
+<span class="w">      </span><span class="nv">ceres_solver_options</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="nv">use_nonmonotonic_steps</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">false</span><span class="p">,</span>
+<span class="w">        </span><span class="nv">max_num_iterations</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">10</span><span class="p">,</span>
+<span class="w">        </span><span class="nv">num_threads</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span>
+<span class="w">      </span><span class="p">},</span>
+<span class="w">    </span><span class="p">},</span>
+<span class="w">  </span><span class="p">},</span>
+<span class="w">  </span><span class="nv">matcher_translation_weight</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">5e2</span><span class="p">,</span>
+<span class="w">  </span><span class="nv">matcher_rotation_weight</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">1.6e3</span><span class="p">,</span>
+<span class="w">  </span><span class="nv">optimization_problem</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nv">huber_scale</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">1e1</span><span class="p">,</span>
+<span class="w">    </span><span class="nv">acceleration_weight</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">1.1e2</span><span class="p">,</span>
+<span class="w">    </span><span class="nv">rotation_weight</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">1.6e4</span><span class="p">,</span>
+<span class="w">    </span><span class="nv">local_slam_pose_translation_weight</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">1e5</span><span class="p">,</span>
+<span class="w">    </span><span class="nv">local_slam_pose_rotation_weight</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">1e5</span><span class="p">,</span>
+<span class="w">    </span><span class="nv">odometry_translation_weight</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">1e5</span><span class="p">,</span>
+<span class="w">    </span><span class="nv">odometry_rotation_weight</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">1e5</span><span class="p">,</span>
+<span class="w">    </span><span class="nv">fixed_frame_pose_translation_weight</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">1e1</span><span class="p">,</span>
+<span class="w">    </span><span class="nv">fixed_frame_pose_rotation_weight</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">1e2</span><span class="p">,</span>
+<span class="w">    </span><span class="nv">fixed_frame_pose_use_tolerant_loss</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">false</span><span class="p">,</span>
+<span class="w">    </span><span class="nv">fixed_frame_pose_tolerant_loss_param_a</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span>
+<span class="w">    </span><span class="nv">fixed_frame_pose_tolerant_loss_param_b</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span>
+<span class="w">    </span><span class="nv">log_solver_summary</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">false</span><span class="p">,</span>
+<span class="w">    </span><span class="nv">use_online_imu_extrinsics_in_3d</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span>
+<span class="w">    </span><span class="nv">fix_z_in_3d</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">false</span><span class="p">,</span>
+<span class="w">    </span><span class="nv">ceres_solver_options</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="nv">use_nonmonotonic_steps</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">false</span><span class="p">,</span>
+<span class="w">      </span><span class="nv">max_num_iterations</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">50</span><span class="p">,</span>
+<span class="w">      </span><span class="nv">num_threads</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">7</span><span class="p">,</span>
+<span class="w">    </span><span class="p">},</span>
+<span class="w">  </span><span class="p">},</span>
+<span class="w">  </span><span class="nv">max_num_final_iterations</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">200</span><span class="p">,</span>
+<span class="w">  </span><span class="nv">global_sampling_ratio</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">0.003</span><span class="p">,</span>
+<span class="w">  </span><span class="nv">log_residual_histograms</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span>
+<span class="w">  </span><span class="nv">global_constraint_search_after_n_seconds</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">10.</span><span class="p">,</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+</section>
+<section id="parameter-reference">
+<h2>Parameter Reference<a class="headerlink" href="#parameter-reference" title="Link to this heading">¶</a></h2>
+<section id="optimization-schedule">
+<h3>Optimization Schedule<a class="headerlink" href="#optimization-schedule" title="Link to this heading">¶</a></h3>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">optimize_every_n_nodes</span></code></p></td>
+<td><p>Run optimization every N new nodes</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">max_num_final_iterations</span></code></p></td>
+<td><p>Iterations for final optimization</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">global_sampling_ratio</span></code></p></td>
+<td><p>Fraction of nodes for global search</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">global_constraint_search_after_n_seconds</span></code></p></td>
+<td><p>Delay before global loop closure</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="constraint-builder-loop-closure-detection">
+<h3>Constraint Builder (Loop Closure Detection)<a class="headerlink" href="#constraint-builder-loop-closure-detection" title="Link to this heading">¶</a></h3>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">sampling_ratio</span></code></p></td>
+<td><p>Fraction of nodes to check for loop closure</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">max_constraint_distance</span></code></p></td>
+<td><p>Max distance for constraint (m)</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">min_score</span></code></p></td>
+<td><p>Min scan match score for constraint</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">global_localization_min_score</span></code></p></td>
+<td><p>Min score for global localization</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">loop_closure_translation_weight</span></code></p></td>
+<td><p>Translation weight in constraint</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">loop_closure_rotation_weight</span></code></p></td>
+<td><p>Rotation weight in constraint</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">log_matches</span></code></p></td>
+<td><p>Log detected loop closures</p></td>
+</tr>
+</tbody>
+</table>
+<section id="d-fast-correlative-scan-matcher">
+<h4>2D Fast Correlative Scan Matcher<a class="headerlink" href="#d-fast-correlative-scan-matcher" title="Link to this heading">¶</a></h4>
+<p>Coarse search for loop closure candidates:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">linear_search_window</span></code> — XY search radius (m)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">angular_search_window</span></code> — Yaw search range (rad)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">branch_and_bound_depth</span></code> — Search tree depth</p></li>
+</ul>
+</section>
+<section id="d-ceres-scan-matcher">
+<h4>2D Ceres Scan Matcher<a class="headerlink" href="#d-ceres-scan-matcher" title="Link to this heading">¶</a></h4>
+<p>Refines loop closure constraints:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">occupied_space_weight</span></code> — Occupancy cost weight</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">translation_weight</span></code> / <code class="docutils literal notranslate"><span class="pre">rotation_weight</span></code> — Prior weights</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">ceres_solver_options</span></code> — Solver config</p></li>
+</ul>
+</section>
+<section id="id1">
+<h4>3D Fast Correlative Scan Matcher<a class="headerlink" href="#id1" title="Link to this heading">¶</a></h4>
+<p>Branch-and-bound search in SE(3):</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">branch_and_bound_depth</span></code> — Tree depth</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">full_resolution_depth</span></code> — Depth at full resolution</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">min_rotational_score</span></code> / <code class="docutils literal notranslate"><span class="pre">min_low_resolution_score</span></code> — Pruning thresholds</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">linear_xy_search_window</span></code> / <code class="docutils literal notranslate"><span class="pre">linear_z_search_window</span></code> — Translation bounds</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">angular_search_window</span></code> — Rotation bounds</p></li>
+</ul>
+</section>
+<section id="id2">
+<h4>3D Ceres Scan Matcher<a class="headerlink" href="#id2" title="Link to this heading">¶</a></h4>
+<p>Refines 3D loop closures:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">occupied_space_weight_0</span></code> / <code class="docutils literal notranslate"><span class="pre">occupied_space_weight_1</span></code> — High/low res weights</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">only_optimize_yaw</span></code> — Constrain to yaw-only</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">ceres_solver_options</span></code> — Solver config</p></li>
+</ul>
+</section>
+</section>
+<section id="global-optimization">
+<h3>Global Optimization<a class="headerlink" href="#global-optimization" title="Link to this heading">¶</a></h3>
+<section id="matcher-weights">
+<h4>Matcher Weights<a class="headerlink" href="#matcher-weights" title="Link to this heading">¶</a></h4>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">matcher_translation_weight</span></code></p></td>
+<td><p>Scan match translation cost weight</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">matcher_rotation_weight</span></code></p></td>
+<td><p>Scan match rotation cost weight</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="optimization-problem-cost-functions">
+<h4>Optimization Problem Cost Functions<a class="headerlink" href="#optimization-problem-cost-functions" title="Link to this heading">¶</a></h4>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Cost Function</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">huber_scale</span></code></p></td>
+<td><p>All</p></td>
+<td><p>Huber loss scale</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">acceleration_weight</span></code></p></td>
+<td><p>Acceleration</p></td>
+<td><p>IMU acceleration prior</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">rotation_weight</span></code></p></td>
+<td><p>Rotation</p></td>
+<td><p>Rotation change prior</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">local_slam_pose_translation_weight</span></code></p></td>
+<td><p>Local SLAM</p></td>
+<td><p>Local pose prior (translation)</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">local_slam_pose_rotation_weight</span></code></p></td>
+<td><p>Local SLAM</p></td>
+<td><p>Local pose prior (rotation)</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">odometry_translation_weight</span></code></p></td>
+<td><p>Odometry</p></td>
+<td><p>Odometry prior (translation)</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">odometry_rotation_weight</span></code></p></td>
+<td><p>Odometry</p></td>
+<td><p>Odometry prior (rotation)</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">fixed_frame_pose_translation_weight</span></code></p></td>
+<td><p>Fixed Frame</p></td>
+<td><p>GPS/external pose (translation)</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">fixed_frame_pose_rotation_weight</span></code></p></td>
+<td><p>Fixed Frame</p></td>
+<td><p>GPS/external pose (rotation)</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="fixed-frame-pose-options">
+<h4>Fixed Frame Pose Options<a class="headerlink" href="#fixed-frame-pose-options" title="Link to this heading">¶</a></h4>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">fixed_frame_pose_use_tolerant_loss</span></code> — Use tolerant loss for outliers</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">fixed_frame_pose_tolerant_loss_param_a/b</span></code> — Tolerant loss params</p></li>
+</ul>
+</section>
+<section id="d-specific">
+<h4>3D-Specific<a class="headerlink" href="#d-specific" title="Link to this heading">¶</a></h4>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">use_online_imu_extrinsics_in_3d</span></code> — Optimize IMU extrinsics online</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">fix_z_in_3d</span></code> — Constrain Z axis (for planar motion)</p></li>
+</ul>
+</section>
+<section id="ceres-solver">
+<h4>Ceres Solver<a class="headerlink" href="#ceres-solver" title="Link to this heading">¶</a></h4>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">use_nonmonotonic_steps</span></code> — Allow non-monotonic steps</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">max_num_iterations</span></code> — Max solver iterations</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">num_threads</span></code> — Parallel solver threads</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">log_solver_summary</span></code> — Log Ceres summary</p></li>
+</ul>
+</section>
+</section>
+</section>
+<section id="tuning-guide">
+<h2>Tuning Guide<a class="headerlink" href="#tuning-guide" title="Link to this heading">¶</a></h2>
+<section id="for-better-loop-closure-detection">
+<h3>For Better Loop Closure Detection<a class="headerlink" href="#for-better-loop-closure-detection" title="Link to this heading">¶</a></h3>
+<ul class="simple">
+<li><p>Increase <code class="docutils literal notranslate"><span class="pre">sampling_ratio</span></code> (more candidates)</p></li>
+<li><p>Increase <code class="docutils literal notranslate"><span class="pre">max_constraint_distance</span></code></p></li>
+<li><p>Decrease <code class="docutils literal notranslate"><span class="pre">min_score</span></code> (more permissive)</p></li>
+<li><p>Increase <code class="docutils literal notranslate"><span class="pre">fast_correlative_scan_matcher.linear_search_window</span></code></p></li>
+</ul>
+</section>
+<section id="for-more-accurate-global-map">
+<h3>For More Accurate Global Map<a class="headerlink" href="#for-more-accurate-global-map" title="Link to this heading">¶</a></h3>
+<ul class="simple">
+<li><p>Increase <code class="docutils literal notranslate"><span class="pre">optimization_problem.local_slam_pose_*_weight</span></code></p></li>
+<li><p>Increase <code class="docutils literal notranslate"><span class="pre">matcher_translation_weight</span></code> / <code class="docutils literal notranslate"><span class="pre">matcher_rotation_weight</span></code></p></li>
+<li><p>Increase <code class="docutils literal notranslate"><span class="pre">max_num_final_iterations</span></code></p></li>
+<li><p>Enable <code class="docutils literal notranslate"><span class="pre">log_solver_summary</span></code> for debugging</p></li>
+</ul>
+</section>
+<section id="for-gps-external-pose-fusion">
+<h3>For GPS/External Pose Fusion<a class="headerlink" href="#for-gps-external-pose-fusion" title="Link to this heading">¶</a></h3>
+<ul class="simple">
+<li><p>Set <code class="docutils literal notranslate"><span class="pre">fixed_frame_pose_*_weight</span></code> appropriately</p></li>
+<li><p>Enable <code class="docutils literal notranslate"><span class="pre">fixed_frame_pose_use_tolerant_loss</span></code> for robustness</p></li>
+<li><p>Tune <code class="docutils literal notranslate"><span class="pre">fixed_frame_pose_tolerant_loss_param_a/b</span></code></p></li>
+</ul>
+</section>
+<section id="for-3d-with-imu">
+<h3>For 3D with IMU<a class="headerlink" href="#for-3d-with-imu" title="Link to this heading">¶</a></h3>
+<ul class="simple">
+<li><p>Enable <code class="docutils literal notranslate"><span class="pre">use_online_imu_extrinsics_in_3d</span></code></p></li>
+<li><p>Ensure <code class="docutils literal notranslate"><span class="pre">pose_extrapolator.use_imu_based</span> <span class="pre">=</span> <span class="pre">true</span></code> in trajectory builder</p></li>
+<li><p>Set appropriate <code class="docutils literal notranslate"><span class="pre">acceleration_weight</span></code> and <code class="docutils literal notranslate"><span class="pre">rotation_weight</span></code></p></li>
+</ul>
+</section>
+<section id="for-large-scale-maps">
+<h3>For Large-Scale Maps<a class="headerlink" href="#for-large-scale-maps" title="Link to this heading">¶</a></h3>
+<ul class="simple">
+<li><p>Decrease <code class="docutils literal notranslate"><span class="pre">global_sampling_ratio</span></code> (less frequent global search)</p></li>
+<li><p>Increase <code class="docutils literal notranslate"><span class="pre">global_constraint_search_after_n_seconds</span></code></p></li>
+<li><p>Use more solver threads (<code class="docutils literal notranslate"><span class="pre">num_threads</span></code>)</p></li>
+</ul>
+</section>
+</section>
+<section id="see-also">
+<h2>See Also<a class="headerlink" href="#see-also" title="Link to this heading">¶</a></h2>
+<ul class="simple">
+<li><p><a class="reference internal" href="../mapping/pose_graph_interface.html"><span class="std std-doc">PoseGraphInterface</span></a> — Pose graph implementation</p></li>
+</ul>
+</section>
+</section>
+
+
+          </div>
+          
+        </div>
+      </div>
+      <div class="sphinxsidebar" role="navigation" aria-label="Main">
+        <div class="sphinxsidebarwrapper">
+<h1 class="logo"><a href="../../index.html">Project name not set</a></h1>
+
+
+
+
+
+
+
+
+
+<search id="searchbox" style="display: none" role="search">
+    <div class="searchformwrapper">
+    <form class="search" action="../../search.html" method="get">
+      <input type="text" name="q" aria-labelledby="searchlabel" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Search"/>
+      <input type="submit" value="Go" />
+    </form>
+    </div>
+</search>
+<script>document.getElementById('searchbox').style.display = "block"</script><h3>Navigation</h3>
+<p class="caption" role="heading"><span class="caption-text">Repositories</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="../overview.html">Cartographer Overview</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../overview.html#core-architecture">Core Architecture</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../overview.html#configuration-system">Configuration System</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../overview.html#data-flow">Data Flow</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../overview.html#supported-platforms">Supported Platforms</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../overview.html#key-design-principles">Key Design Principles</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../overview.html#cross-references">Cross-References</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="../overview.html#contents">Contents</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../cartographer_ros/cartographer_ros/overview.html">cartographer_ros</a></li>
+</ul>
+
+<div class="relations">
+<h3>Related Topics</h3>
+<ul>
+  <li><a href="../../index.html">Documentation overview</a><ul>
+  <li><a href="../overview.html">Cartographer Overview</a><ul>
+      <li>Previous: <a href="trajectory_builder_3d.html" title="previous chapter">cartographer/configuration_files/trajectory_builder_3d.lua</a></li>
+      <li>Next: <a href="trajectory_builder.html" title="next chapter">cartographer/configuration_files/trajectory_builder.lua</a></li>
+  </ul></li>
+  </ul></li>
+</ul>
+</div>
+
+
+
+
+
+
+
+
+        </div>
+      </div>
+      <div class="clearer"></div>
+    </div>
+    <div class="footer">
+      &#169;.
+      
+      |
+      Powered by <a href="https://www.sphinx-doc.org/">Sphinx 9.1.0</a>
+      &amp; <a href="https://alabaster.readthedocs.io">Alabaster 1.0.0</a>
+      
+      |
+      <a href="../../_sources/cartographer/configuration_files/pose_graph.md.txt"
+          rel="nofollow">Page source</a>
+    </div>
+
+    
+
+    
+  </body>
+</html>

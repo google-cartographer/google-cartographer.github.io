@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+
+<html lang="en" data-content_root="../../../../../">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>metrics/family_factory.h &#8212; Project name not set  documentation</title>
+    <link rel="stylesheet" type="text/css" href="../../../../../_static/pygments.css?v=5ecbeea2" />
+    <link rel="stylesheet" type="text/css" href="../../../../../_static/basic.css?v=b08954a9" />
+    <link rel="stylesheet" type="text/css" href="../../../../../_static/alabaster.css?v=27fed22d" />
+    <script src="../../../../../_static/documentation_options.js?v=5929fcd5"></script>
+    <script src="../../../../../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <link rel="index" title="Index" href="../../../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../../../search.html" />
+    <link rel="next" title="metrics/internal/family.h" href="internal/family.h.html" />
+    <link rel="prev" title="assets_writer.h" href="../assets_writer.h.html" />
+   
+  <link rel="stylesheet" href="../../../../../_static/custom.css" type="text/css" />
+  
+
+  
+  
+
+  </head><body>
+  
+
+    <div class="document">
+      <div class="documentwrapper">
+        <div class="bodywrapper">
+          
+
+          <div class="body" role="main">
+            
+  <section id="metrics-family-factory-h">
+<h1>metrics/family_factory.h<a class="headerlink" href="#metrics-family-factory-h" title="Link to this heading">¶</a></h1>
+<p><code class="docutils literal notranslate"><span class="pre">family_factory.h</span></code> declares the <code class="docutils literal notranslate"><span class="pre">FamilyFactory</span></code> class, the ROS implementation
+of Cartographer’s metrics family factory. It is implemented in
+<code class="docutils literal notranslate"><span class="pre">src/metrics/family_factory.cpp</span></code>.</p>
+<section id="purpose">
+<h2>Purpose<a class="headerlink" href="#purpose" title="Link to this heading">¶</a></h2>
+<p>Cartographer’s <code class="docutils literal notranslate"><span class="pre">cartographer::metrics::FamilyFactory</span></code> is the registry through
+which the SLAM library declares counters, gauges, and histograms. This class
+implements that interface for the ROS package, so metrics created by
+Cartographer are owned by ROS-aware wrappers that can be collected into
+<code class="docutils literal notranslate"><span class="pre">cartographer_ros_msgs</span></code> messages.</p>
+</section>
+<section id="key-api">
+<h2>Key API<a class="headerlink" href="#key-api" title="Link to this heading">¶</a></h2>
+<p>The header declares:</p>
+<ul class="simple">
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">NewCounterFamily(name,</span> <span class="pre">description)</span></code></strong> — returns a <code class="docutils literal notranslate"><span class="pre">Family&lt;Counter&gt;</span></code> for new counter metrics.</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">NewGaugeFamily(name,</span> <span class="pre">description)</span></code></strong> — returns a <code class="docutils literal notranslate"><span class="pre">Family&lt;Gauge&gt;</span></code> for new gauge metrics.</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">NewHistogramFamily(name,</span> <span class="pre">description,</span> <span class="pre">boundaries)</span></code></strong> — returns a <code class="docutils literal notranslate"><span class="pre">Family&lt;Histogram&gt;</span></code> with the given bucket boundaries.</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">ReadMetrics(cartographer_ros_msgs::srv::ReadMetrics::Response::SharedPtr)</span></code></strong> — collects the current values of all registered metric families into a <code class="docutils literal notranslate"><span class="pre">ReadMetrics</span></code> service response message.</p></li>
+</ul>
+</section>
+<section id="internal-state">
+<h2>Internal State<a class="headerlink" href="#internal-state" title="Link to this heading">¶</a></h2>
+<p>The factory owns vectors of <code class="docutils literal notranslate"><span class="pre">CounterFamily</span></code>, <code class="docutils literal notranslate"><span class="pre">GaugeFamily</span></code>, and
+<code class="docutils literal notranslate"><span class="pre">HistogramFamily</span></code> wrappers (see <code class="docutils literal notranslate"><span class="pre">metrics/internal/family.h</span></code>). When
+<code class="docutils literal notranslate"><span class="pre">ReadMetrics</span></code> is called, it iterates over these families and calls each one’s
+<code class="docutils literal notranslate"><span class="pre">ToRosMessage()</span></code> to build the service response.</p>
+</section>
+<section id="usage">
+<h2>Usage<a class="headerlink" href="#usage" title="Link to this heading">¶</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">FamilyFactory</span></code> is used by the <code class="docutils literal notranslate"><span class="pre">Node</span></code> when <code class="docutils literal notranslate"><span class="pre">collect_metrics</span></code> is enabled
+(see <code class="docutils literal notranslate"><span class="pre">node_options.h</span></code>). It lets tools query the live SLAM metrics through the
+<code class="docutils literal notranslate"><span class="pre">ReadMetrics</span></code> service.</p>
+</section>
+</section>
+
+
+          </div>
+          
+        </div>
+      </div>
+      <div class="sphinxsidebar" role="navigation" aria-label="Main">
+        <div class="sphinxsidebarwrapper">
+<h1 class="logo"><a href="../../../../../index.html">Project name not set</a></h1>
+
+
+
+
+
+
+
+
+
+<search id="searchbox" style="display: none" role="search">
+    <div class="searchformwrapper">
+    <form class="search" action="../../../../../search.html" method="get">
+      <input type="text" name="q" aria-labelledby="searchlabel" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Search"/>
+      <input type="submit" value="Go" />
+    </form>
+    </div>
+</search>
+<script>document.getElementById('searchbox').style.display = "block"</script><h3>Navigation</h3>
+<p class="caption" role="heading"><span class="caption-text">Repositories</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../../../../../cartographer/overview.html">Cartographer Overview</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../../../overview.html">cartographer_ros</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../../../overview.html#purpose">Purpose</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../overview.html#components">Components</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../overview.html#repository-layout">Repository Layout</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../overview.html#cross-references">Cross-References</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="../../../overview.html#contents">Contents</a></li>
+</ul>
+</li>
+</ul>
+
+<div class="relations">
+<h3>Related Topics</h3>
+<ul>
+  <li><a href="../../../../../index.html">Documentation overview</a><ul>
+  <li><a href="../../../overview.html">cartographer_ros</a><ul>
+      <li>Previous: <a href="../assets_writer.h.html" title="previous chapter">assets_writer.h</a></li>
+      <li>Next: <a href="internal/family.h.html" title="next chapter">metrics/internal/family.h</a></li>
+  </ul></li>
+  </ul></li>
+</ul>
+</div>
+
+
+
+
+
+
+
+
+        </div>
+      </div>
+      <div class="clearer"></div>
+    </div>
+    <div class="footer">
+      &#169;.
+      
+      |
+      Powered by <a href="https://www.sphinx-doc.org/">Sphinx 9.1.0</a>
+      &amp; <a href="https://alabaster.readthedocs.io">Alabaster 1.0.0</a>
+      
+      |
+      <a href="../../../../../_sources/cartographer_ros/cartographer_ros/include/cartographer_ros/metrics/family_factory.h.md.txt"
+          rel="nofollow">Page source</a>
+    </div>
+
+    
+
+    
+  </body>
+</html>

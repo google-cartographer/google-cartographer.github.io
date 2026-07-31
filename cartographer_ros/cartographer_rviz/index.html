@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+
+<html lang="en" data-content_root="../../">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>cartographer_rviz &#8212; Project name not set  documentation</title>
+    <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=5ecbeea2" />
+    <link rel="stylesheet" type="text/css" href="../../_static/basic.css?v=b08954a9" />
+    <link rel="stylesheet" type="text/css" href="../../_static/alabaster.css?v=27fed22d" />
+    <script src="../../_static/documentation_options.js?v=5929fcd5"></script>
+    <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" />
+    <link rel="next" title="Quickstart" href="quickstart.html" />
+    <link rel="prev" title="WriteState.srv" href="../cartographer_ros_msgs/srv/WriteState.html" />
+   
+  <link rel="stylesheet" href="../../_static/custom.css" type="text/css" />
+  
+
+  
+  
+
+  </head><body>
+  
+
+    <div class="document">
+      <div class="documentwrapper">
+        <div class="bodywrapper">
+          
+
+          <div class="body" role="main">
+            
+  <section id="cartographer-rviz">
+<h1>cartographer_rviz<a class="headerlink" href="#cartographer-rviz" title="Link to this heading">¶</a></h1>
+<p><code class="docutils literal notranslate"><span class="pre">cartographer_rviz</span></code> is the RViz integration package for Cartographer (ROS 2). It provides a visualization plugin that displays the map built by Cartographer as a collection of submaps inside RViz.</p>
+<p>Cartographer represents the environment as a set of trajectory-local submaps. Each submap stores occupancy information that can be rendered as a grayscale intensity image with an associated alpha (opacity) channel. The plugin fetches per-submap textures from the running Cartographer node and composites them into a single “X-ray” view of the map inside the 3D scene.</p>
+<section id="role-in-the-system">
+<h2>Role in the system<a class="headerlink" href="#role-in-the-system" title="Link to this heading">¶</a></h2>
+<p>This package is a consumer of the other Cartographer packages:</p>
+<ul class="simple">
+<li><p>It depends on the <code class="docutils literal notranslate"><span class="pre">cartographer</span></code> core library, which provides the <code class="docutils literal notranslate"><span class="pre">SubmapId</span></code> type, the <code class="docutils literal notranslate"><span class="pre">SubmapTextures</span></code>/<code class="docutils literal notranslate"><span class="pre">SubmapTexture</span></code> rendering data structures, and the submap painting machinery used to produce the textures.</p></li>
+<li><p>It depends on <code class="docutils literal notranslate"><span class="pre">cartographer_ros</span></code> for the <code class="docutils literal notranslate"><span class="pre">FetchSubmapTextures()</span></code> helper that queries the Cartographer node over the <code class="docutils literal notranslate"><span class="pre">SubmapQuery</span></code> service, and on <code class="docutils literal notranslate"><span class="pre">cartographer_ros_msgs</span></code> for the <code class="docutils literal notranslate"><span class="pre">SubmapList</span></code>, <code class="docutils literal notranslate"><span class="pre">SubmapEntry</span></code>, and <code class="docutils literal notranslate"><span class="pre">SubmapQuery</span></code> messages and service used by that RPC.</p></li>
+<li><p>It is a plugin for <code class="docutils literal notranslate"><span class="pre">rviz_common</span></code>, <code class="docutils literal notranslate"><span class="pre">rviz_rendering</span></code>, and <code class="docutils literal notranslate"><span class="pre">rviz_ogre_vendor</span></code>, which provide the RViz display infrastructure and the OGRE rendering engine.</p></li>
+</ul>
+</section>
+<section id="how-it-works">
+<h2>How it works<a class="headerlink" href="#how-it-works" title="Link to this heading">¶</a></h2>
+<ol class="arabic simple">
+<li><p>The <code class="docutils literal notranslate"><span class="pre">SubmapsDisplay</span></code> plugin subscribes to the <code class="docutils literal notranslate"><span class="pre">SubmapList</span></code> topic published by Cartographer.</p></li>
+<li><p>For every submap in the list, it creates a <code class="docutils literal notranslate"><span class="pre">DrawableSubmap</span></code> object that owns two <code class="docutils literal notranslate"><span class="pre">OgreSlice</span></code> objects (one high-resolution and one low-resolution slice).</p></li>
+<li><p>On every render update, submaps that have a newer metadata version issue an asynchronous <code class="docutils literal notranslate"><span class="pre">SubmapQuery</span></code> service call through <code class="docutils literal notranslate"><span class="pre">FetchSubmapTextures()</span></code>.</p></li>
+<li><p>The returned texture is uploaded to OGRE as raw RGB pixel data and drawn as a textured quad in the scene, positioned and oriented by the submap pose.</p></li>
+<li><p>Submaps are alpha-blended together, and submap opacity fades with the distance between the submap and the tracking frame in the z direction.</p></li>
+</ol>
+</section>
+<section id="contents">
+<h2>Contents<a class="headerlink" href="#contents" title="Link to this heading">¶</a></h2>
+<ul class="simple">
+<li><p><strong>Overview</strong> — this page.</p></li>
+<li><p><strong>Quickstart</strong> — build and usage instructions.</p></li>
+<li><p><strong>File-by-file documentation</strong>:</p>
+<ul>
+<li><p>Build and package metadata: <code class="docutils literal notranslate"><span class="pre">CMakeLists.txt</span></code>, <code class="docutils literal notranslate"><span class="pre">package.xml</span></code>, <code class="docutils literal notranslate"><span class="pre">rviz_plugin_description.xml</span></code>.</p></li>
+<li><p>Headers under <code class="docutils literal notranslate"><span class="pre">include/cartographer_rviz/</span></code>: <code class="docutils literal notranslate"><span class="pre">submaps_display.h</span></code>, <code class="docutils literal notranslate"><span class="pre">drawable_submap.h</span></code>, <code class="docutils literal notranslate"><span class="pre">ogre_slice.h</span></code>.</p></li>
+<li><p>Implementations under <code class="docutils literal notranslate"><span class="pre">src/</span></code>: <code class="docutils literal notranslate"><span class="pre">submaps_display.cpp</span></code>, <code class="docutils literal notranslate"><span class="pre">drawable_submap.cpp</span></code>, <code class="docutils literal notranslate"><span class="pre">ogre_slice.cpp</span></code>.</p></li>
+<li><p>OGRE shader and material files under <code class="docutils literal notranslate"><span class="pre">ogre_media/materials/</span></code>: <code class="docutils literal notranslate"><span class="pre">glsl120.program</span></code>, <code class="docutils literal notranslate"><span class="pre">submap.vert</span></code>, <code class="docutils literal notranslate"><span class="pre">submap.frag</span></code>, <code class="docutils literal notranslate"><span class="pre">submap.material</span></code>.</p></li>
+</ul>
+</li>
+</ul>
+</section>
+<section id="cross-references">
+<h2>Cross-References<a class="headerlink" href="#cross-references" title="Link to this heading">¶</a></h2>
+<ul class="simple">
+<li><p><a class="reference internal" href="../cartographer_ros/overview.html"><span class="std std-doc">cartographer_ros</span></a> — Main ROS 2 integration package</p></li>
+<li><p><a class="reference internal" href="../cartographer_ros_msgs/index.html"><span class="std std-doc">cartographer_ros_msgs</span></a> — ROS message and service definitions</p></li>
+<li><p><a class="reference internal" href="../../index.html"><span class="std std-doc">Cartographer Core Library</span></a> — Underlying SLAM library (submap types, rendering)</p></li>
+</ul>
+<div class="toctree-wrapper compound">
+<p class="caption" role="heading"><span class="caption-text">Contents</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="quickstart.html">Quickstart</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="quickstart.html#dependencies">Dependencies</a></li>
+<li class="toctree-l2"><a class="reference internal" href="quickstart.html#building">Building</a></li>
+<li class="toctree-l2"><a class="reference internal" href="quickstart.html#usage-in-rviz">Usage in RViz</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="CMakeLists.html">CMakeLists.txt</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="CMakeLists.html#dependencies">Dependencies</a></li>
+<li class="toctree-l2"><a class="reference internal" href="CMakeLists.html#plugin-library">Plugin library</a></li>
+<li class="toctree-l2"><a class="reference internal" href="CMakeLists.html#plugin-and-resource-registration">Plugin and resource registration</a></li>
+<li class="toctree-l2"><a class="reference internal" href="CMakeLists.html#install-and-export">Install and export</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="package.xml.html">package.xml</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="package.xml.html#identity">Identity</a></li>
+<li class="toctree-l2"><a class="reference internal" href="package.xml.html#dependencies">Dependencies</a></li>
+<li class="toctree-l2"><a class="reference internal" href="package.xml.html#exports">Exports</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="rviz_plugin_description.html">rviz_plugin_description.xml</a></li>
+<li class="toctree-l1"><a class="reference internal" href="include/cartographer_rviz/submaps_display.h.html">submap_display.h — SubmapsDisplay class</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="include/cartographer_rviz/submaps_display.h.html#trajectory">Trajectory</a></li>
+<li class="toctree-l2"><a class="reference internal" href="include/cartographer_rviz/submaps_display.h.html#submapsdisplay">SubmapsDisplay</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="include/cartographer_rviz/drawable_submap.h.html">drawable_submap.h — DrawableSubmap class</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="include/cartographer_rviz/drawable_submap.h.html#public-interface">Public interface</a></li>
+<li class="toctree-l2"><a class="reference internal" href="include/cartographer_rviz/drawable_submap.h.html#signals-and-slots">Signals and slots</a></li>
+<li class="toctree-l2"><a class="reference internal" href="include/cartographer_rviz/drawable_submap.h.html#private-state">Private state</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="include/cartographer_rviz/ogre_slice.h.html">ogre_slice.h — OgreSlice class</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="include/cartographer_rviz/ogre_slice.h.html#free-helper-functions">Free helper functions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="include/cartographer_rviz/ogre_slice.h.html#public-interface">Public interface</a></li>
+<li class="toctree-l2"><a class="reference internal" href="include/cartographer_rviz/ogre_slice.h.html#private-state">Private state</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="src/submaps_display.cpp.html">submaps_display.cpp</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="src/submaps_display.cpp.html#constants">Constants</a></li>
+<li class="toctree-l2"><a class="reference internal" href="src/submaps_display.cpp.html#constructor">Constructor</a></li>
+<li class="toctree-l2"><a class="reference internal" href="src/submaps_display.cpp.html#lifecycle">Lifecycle</a></li>
+<li class="toctree-l2"><a class="reference internal" href="src/submaps_display.cpp.html#processmessage">processMessage</a></li>
+<li class="toctree-l2"><a class="reference internal" href="src/submaps_display.cpp.html#update">update</a></li>
+<li class="toctree-l2"><a class="reference internal" href="src/submaps_display.cpp.html#property-toggles">Property toggles</a></li>
+<li class="toctree-l2"><a class="reference internal" href="src/submaps_display.cpp.html#trajectory">Trajectory</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="src/drawable_submap.cpp.html">drawable_submap.cpp</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="src/drawable_submap.cpp.html#constants">Constants</a></li>
+<li class="toctree-l2"><a class="reference internal" href="src/drawable_submap.cpp.html#constructor">Constructor</a></li>
+<li class="toctree-l2"><a class="reference internal" href="src/drawable_submap.cpp.html#destructor">Destructor</a></li>
+<li class="toctree-l2"><a class="reference internal" href="src/drawable_submap.cpp.html#update">Update</a></li>
+<li class="toctree-l2"><a class="reference internal" href="src/drawable_submap.cpp.html#maybefetchtexture">MaybeFetchTexture</a></li>
+<li class="toctree-l2"><a class="reference internal" href="src/drawable_submap.cpp.html#setalpha">SetAlpha</a></li>
+<li class="toctree-l2"><a class="reference internal" href="src/drawable_submap.cpp.html#setslicevisibility-togglevisibility">SetSliceVisibility / ToggleVisibility</a></li>
+<li class="toctree-l2"><a class="reference internal" href="src/drawable_submap.cpp.html#updatescenenode">UpdateSceneNode</a></li>
+<li class="toctree-l2"><a class="reference internal" href="src/drawable_submap.cpp.html#toggleposemarkervisibility">TogglePoseMarkerVisibility</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="src/ogre_slice.cpp.html">ogre_slice.cpp</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="src/ogre_slice.cpp.html#constants">Constants</a></li>
+<li class="toctree-l2"><a class="reference internal" href="src/ogre_slice.cpp.html#toogre-helpers">ToOgre helpers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="src/ogre_slice.cpp.html#constructor">Constructor</a></li>
+<li class="toctree-l2"><a class="reference internal" href="src/ogre_slice.cpp.html#destructor">Destructor</a></li>
+<li class="toctree-l2"><a class="reference internal" href="src/ogre_slice.cpp.html#update">Update</a></li>
+<li class="toctree-l2"><a class="reference internal" href="src/ogre_slice.cpp.html#setalpha">SetAlpha</a></li>
+<li class="toctree-l2"><a class="reference internal" href="src/ogre_slice.cpp.html#visibility">Visibility</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="ogre_media/materials/glsl120/glsl120.program.html">glsl120.program</a></li>
+<li class="toctree-l1"><a class="reference internal" href="ogre_media/materials/glsl120/submap.vert.html">submap.vert</a></li>
+<li class="toctree-l1"><a class="reference internal" href="ogre_media/materials/glsl120/submap.frag.html">submap.frag</a></li>
+<li class="toctree-l1"><a class="reference internal" href="ogre_media/materials/scripts/submap.material.html">submap.material</a></li>
+</ul>
+</div>
+</section>
+</section>
+
+
+          </div>
+          
+        </div>
+      </div>
+      <div class="sphinxsidebar" role="navigation" aria-label="Main">
+        <div class="sphinxsidebarwrapper">
+<h1 class="logo"><a href="../../index.html">Project name not set</a></h1>
+
+
+
+
+
+
+
+
+
+<search id="searchbox" style="display: none" role="search">
+    <div class="searchformwrapper">
+    <form class="search" action="../../search.html" method="get">
+      <input type="text" name="q" aria-labelledby="searchlabel" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Search"/>
+      <input type="submit" value="Go" />
+    </form>
+    </div>
+</search>
+<script>document.getElementById('searchbox').style.display = "block"</script><h3>Navigation</h3>
+<p class="caption" role="heading"><span class="caption-text">Repositories</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../../cartographer/overview.html">Cartographer Overview</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../cartographer_ros/overview.html">cartographer_ros</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../cartographer_ros/overview.html#purpose">Purpose</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../cartographer_ros/overview.html#components">Components</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../cartographer_ros/overview.html#repository-layout">Repository Layout</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../cartographer_ros/overview.html#cross-references">Cross-References</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="../cartographer_ros/overview.html#contents">Contents</a></li>
+</ul>
+</li>
+</ul>
+
+<div class="relations">
+<h3>Related Topics</h3>
+<ul>
+  <li><a href="../../index.html">Documentation overview</a><ul>
+  <li><a href="../cartographer_ros/overview.html">cartographer_ros</a><ul>
+      <li>Previous: <a href="../cartographer_ros_msgs/srv/WriteState.html" title="previous chapter">WriteState.srv</a></li>
+      <li>Next: <a href="quickstart.html" title="next chapter">Quickstart</a></li>
+  </ul></li>
+  </ul></li>
+</ul>
+</div>
+
+
+
+
+
+
+
+
+        </div>
+      </div>
+      <div class="clearer"></div>
+    </div>
+    <div class="footer">
+      &#169;.
+      
+      |
+      Powered by <a href="https://www.sphinx-doc.org/">Sphinx 9.1.0</a>
+      &amp; <a href="https://alabaster.readthedocs.io">Alabaster 1.0.0</a>
+      
+      |
+      <a href="../../_sources/cartographer_ros/cartographer_rviz/index.md.txt"
+          rel="nofollow">Page source</a>
+    </div>
+
+    
+
+    
+  </body>
+</html>

@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+
+<html lang="en" data-content_root="../../../">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>cartographer/sensor/internal/dispatchable.h &#8212; Project name not set  documentation</title>
+    <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=5ecbeea2" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/basic.css?v=b08954a9" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/alabaster.css?v=27fed22d" />
+    <script src="../../../_static/documentation_options.js?v=5929fcd5"></script>
+    <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <link rel="index" title="Index" href="../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../search.html" />
+    <link rel="next" title="cartographer/sensor/internal/trajectory_collator.h" href="trajectory_collator.html" />
+    <link rel="prev" title="cartographer/sensor/internal/collator.h" href="collator.html" />
+   
+  <link rel="stylesheet" href="../../../_static/custom.css" type="text/css" />
+  
+
+  
+  
+
+  </head><body>
+  
+
+    <div class="document">
+      <div class="documentwrapper">
+        <div class="bodywrapper">
+          
+
+          <div class="body" role="main">
+            
+  <section id="cartographer-sensor-internal-dispatchable-h">
+<h1>cartographer/sensor/internal/dispatchable.h<a class="headerlink" href="#cartographer-sensor-internal-dispatchable-h" title="Link to this heading">¶</a></h1>
+<section id="overview">
+<h2>Overview<a class="headerlink" href="#overview" title="Link to this heading">¶</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">Dispatchable&lt;DataType&gt;</span></code> is a template wrapper that turns any sensor data structure into a <code class="docutils literal notranslate"><span class="pre">Data</span></code> (the polymorphic type transported through the collator). It stores a copy of the data together with its sensor ID and, when dispatched, routes it to the correct <code class="docutils literal notranslate"><span class="pre">TrajectoryBuilderInterface</span></code> method via the generic <code class="docutils literal notranslate"><span class="pre">AddSensorData</span></code> API.</p>
+</section>
+<section id="class-cartographer-sensor-dispatchable">
+<h2>Class: <code class="docutils literal notranslate"><span class="pre">cartographer::sensor::Dispatchable</span></code><a class="headerlink" href="#class-cartographer-sensor-dispatchable" title="Link to this heading">¶</a></h2>
+<div class="highlight-cpp notranslate"><div class="highlight"><pre><span></span><span class="k">template</span><span class="w"> </span><span class="o">&lt;</span><span class="k">typename</span><span class="w"> </span><span class="nc">DataType</span><span class="o">&gt;</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">Dispatchable</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="k">public</span><span class="w"> </span><span class="n">Data</span><span class="w"> </span><span class="p">{</span>
+<span class="w"> </span><span class="k">public</span><span class="o">:</span>
+<span class="w">  </span><span class="n">Dispatchable</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">string</span><span class="o">&amp;</span><span class="w"> </span><span class="n">sensor_id</span><span class="p">,</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">DataType</span><span class="o">&amp;</span><span class="w"> </span><span class="n">data</span><span class="p">)</span>
+<span class="w">      </span><span class="o">:</span><span class="w"> </span><span class="n">Data</span><span class="p">(</span><span class="n">sensor_id</span><span class="p">),</span><span class="w"> </span><span class="n">data_</span><span class="p">(</span><span class="n">data</span><span class="p">)</span><span class="w"> </span><span class="p">{}</span>
+
+<span class="w">  </span><span class="n">common</span><span class="o">::</span><span class="n">Time</span><span class="w"> </span><span class="n">GetTime</span><span class="p">()</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="k">override</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="n">data_</span><span class="p">.</span><span class="n">time</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kt">void</span><span class="w"> </span><span class="n">AddToTrajectoryBuilder</span><span class="p">(</span>
+<span class="w">      </span><span class="n">mapping</span><span class="o">::</span><span class="n">TrajectoryBuilderInterface</span><span class="o">*</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">trajectory_builder</span><span class="p">)</span><span class="w"> </span><span class="k">override</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">trajectory_builder</span><span class="o">-&gt;</span><span class="n">AddSensorData</span><span class="p">(</span><span class="n">sensor_id_</span><span class="p">,</span><span class="w"> </span><span class="n">data_</span><span class="p">);</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="k">const</span><span class="w"> </span><span class="n">DataType</span><span class="o">&amp;</span><span class="w"> </span><span class="n">data</span><span class="p">()</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="n">data_</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
+
+<span class="w"> </span><span class="k">private</span><span class="o">:</span>
+<span class="w">  </span><span class="k">const</span><span class="w"> </span><span class="n">DataType</span><span class="w"> </span><span class="n">data_</span><span class="p">;</span>
+<span class="p">};</span>
+</pre></div>
+</div>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">GetTime()</span></code> — returns the underlying data’s <code class="docutils literal notranslate"><span class="pre">time</span></code> member, so collators can order packets by timestamp without knowing the concrete type.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">AddToTrajectoryBuilder()</span></code> — forwards the stored data through the trajectory builder’s templated <code class="docutils literal notranslate"><span class="pre">AddSensorData(sensor_id,</span> <span class="pre">data)</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">data()</span></code> — direct access to the wrapped payload.</p></li>
+</ul>
+</section>
+<section id="factory">
+<h2>Factory<a class="headerlink" href="#factory" title="Link to this heading">¶</a></h2>
+<div class="highlight-cpp notranslate"><div class="highlight"><pre><span></span><span class="k">template</span><span class="w"> </span><span class="o">&lt;</span><span class="k">typename</span><span class="w"> </span><span class="nc">DataType</span><span class="o">&gt;</span>
+<span class="n">std</span><span class="o">::</span><span class="n">unique_ptr</span><span class="o">&lt;</span><span class="n">Dispatchable</span><span class="o">&lt;</span><span class="n">DataType</span><span class="o">&gt;&gt;</span><span class="w"> </span><span class="n">MakeDispatchable</span><span class="p">(</span>
+<span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">string</span><span class="o">&amp;</span><span class="w"> </span><span class="n">sensor_id</span><span class="p">,</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">DataType</span><span class="o">&amp;</span><span class="w"> </span><span class="n">data</span><span class="p">);</span>
+</pre></div>
+</div>
+<p>Convenience factory used throughout the codebase.</p>
+</section>
+<section id="usage">
+<h2>Usage<a class="headerlink" href="#usage" title="Link to this heading">¶</a></h2>
+<div class="highlight-cpp notranslate"><div class="highlight"><pre><span></span><span class="c1">// Sensor drivers wrap measurements before handing them to the collator:</span>
+<span class="n">sensor</span><span class="o">::</span><span class="n">RangeData</span><span class="w"> </span><span class="n">range_data</span><span class="p">{</span><span class="n">origin</span><span class="p">,</span><span class="w"> </span><span class="n">returns</span><span class="p">,</span><span class="w"> </span><span class="n">misses</span><span class="p">};</span>
+<span class="k">auto</span><span class="w"> </span><span class="n">data</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">sensor</span><span class="o">::</span><span class="n">MakeDispatchable</span><span class="p">(</span><span class="s">&quot;laser&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">range_data</span><span class="p">);</span>
+<span class="n">collator</span><span class="o">-&gt;</span><span class="n">AddSensorData</span><span class="p">(</span><span class="n">trajectory_id</span><span class="p">,</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">move</span><span class="p">(</span><span class="n">data</span><span class="p">));</span>
+
+<span class="c1">// The trajectory builder&#39;s generic entry point:</span>
+<span class="k">template</span><span class="w"> </span><span class="o">&lt;</span><span class="k">typename</span><span class="w"> </span><span class="nc">DataType</span><span class="o">&gt;</span>
+<span class="kt">void</span><span class="w"> </span><span class="n">AddSensorData</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">string</span><span class="o">&amp;</span><span class="w"> </span><span class="n">sensor_id</span><span class="p">,</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">DataType</span><span class="o">&amp;</span><span class="w"> </span><span class="n">data</span><span class="p">);</span>
+</pre></div>
+</div>
+<p>Because <code class="docutils literal notranslate"><span class="pre">DataType</span></code> only needs a public <code class="docutils literal notranslate"><span class="pre">time</span></code> member and must be accepted by the trajectory builder’s <code class="docutils literal notranslate"><span class="pre">AddSensorData</span></code>, this works uniformly for <code class="docutils literal notranslate"><span class="pre">RangeData</span></code>, <code class="docutils literal notranslate"><span class="pre">ImuData</span></code>, <code class="docutils literal notranslate"><span class="pre">OdometryData</span></code>, <code class="docutils literal notranslate"><span class="pre">FixedFramePoseData</span></code>, and <code class="docutils literal notranslate"><span class="pre">LandmarkData</span></code>.</p>
+</section>
+<section id="role-in-the-slam-pipeline">
+<h2>Role in the SLAM Pipeline<a class="headerlink" href="#role-in-the-slam-pipeline" title="Link to this heading">¶</a></h2>
+<ul class="simple">
+<li><p>Sensor drivers create <code class="docutils literal notranslate"><span class="pre">Dispatchable</span></code> wrappers via <code class="docutils literal notranslate"><span class="pre">MakeDispatchable</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">Collator</span></code> / <code class="docutils literal notranslate"><span class="pre">TrajectoryCollator</span></code> store and reorder these as <code class="docutils literal notranslate"><span class="pre">std::unique_ptr&lt;Data&gt;</span></code>.</p></li>
+<li><p>On dispatch, the collator callback invokes <code class="docutils literal notranslate"><span class="pre">data-&gt;AddToTrajectoryBuilder(...)</span></code>, which lands on the right typed <code class="docutils literal notranslate"><span class="pre">AddSensorData</span></code> overload.</p></li>
+</ul>
+</section>
+<section id="see-also">
+<h2>See Also<a class="headerlink" href="#see-also" title="Link to this heading">¶</a></h2>
+<ul class="simple">
+<li><p><a class="reference internal" href="../data.html"><span class="std std-doc">Data</span></a> — Base class</p></li>
+<li><p><a class="reference internal" href="../collator_interface.html"><span class="std std-doc">CollatorInterface</span></a> — Moves <code class="docutils literal notranslate"><span class="pre">Dispatchable</span></code> packets</p></li>
+<li><p><a class="reference internal" href="trajectory_collator.html"><span class="std std-doc">TrajectoryCollator</span></a> — Per-trajectory dispatcher</p></li>
+<li><p><a class="reference internal" href="../range_data.html"><span class="std std-doc">RangeData</span></a> — Example payload</p></li>
+</ul>
+</section>
+</section>
+
+
+          </div>
+          
+        </div>
+      </div>
+      <div class="sphinxsidebar" role="navigation" aria-label="Main">
+        <div class="sphinxsidebarwrapper">
+<h1 class="logo"><a href="../../../index.html">Project name not set</a></h1>
+
+
+
+
+
+
+
+
+
+<search id="searchbox" style="display: none" role="search">
+    <div class="searchformwrapper">
+    <form class="search" action="../../../search.html" method="get">
+      <input type="text" name="q" aria-labelledby="searchlabel" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Search"/>
+      <input type="submit" value="Go" />
+    </form>
+    </div>
+</search>
+<script>document.getElementById('searchbox').style.display = "block"</script><h3>Navigation</h3>
+<p class="caption" role="heading"><span class="caption-text">Repositories</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="../../overview.html">Cartographer Overview</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../../overview.html#core-architecture">Core Architecture</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../overview.html#configuration-system">Configuration System</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../overview.html#data-flow">Data Flow</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../overview.html#supported-platforms">Supported Platforms</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../overview.html#key-design-principles">Key Design Principles</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../overview.html#cross-references">Cross-References</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="../../overview.html#contents">Contents</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../cartographer_ros/cartographer_ros/overview.html">cartographer_ros</a></li>
+</ul>
+
+<div class="relations">
+<h3>Related Topics</h3>
+<ul>
+  <li><a href="../../../index.html">Documentation overview</a><ul>
+  <li><a href="../../overview.html">Cartographer Overview</a><ul>
+      <li>Previous: <a href="collator.html" title="previous chapter">cartographer/sensor/internal/collator.h</a></li>
+      <li>Next: <a href="trajectory_collator.html" title="next chapter">cartographer/sensor/internal/trajectory_collator.h</a></li>
+  </ul></li>
+  </ul></li>
+</ul>
+</div>
+
+
+
+
+
+
+
+
+        </div>
+      </div>
+      <div class="clearer"></div>
+    </div>
+    <div class="footer">
+      &#169;.
+      
+      |
+      Powered by <a href="https://www.sphinx-doc.org/">Sphinx 9.1.0</a>
+      &amp; <a href="https://alabaster.readthedocs.io">Alabaster 1.0.0</a>
+      
+      |
+      <a href="../../../_sources/cartographer/sensor/internal/dispatchable.md.txt"
+          rel="nofollow">Page source</a>
+    </div>
+
+    
+
+    
+  </body>
+</html>

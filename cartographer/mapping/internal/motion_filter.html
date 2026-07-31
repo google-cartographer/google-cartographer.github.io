@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+
+<html lang="en" data-content_root="../../../">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>cartographer/mapping/internal/motion_filter.h &#8212; Project name not set  documentation</title>
+    <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=5ecbeea2" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/basic.css?v=b08954a9" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/alabaster.css?v=27fed22d" />
+    <script src="../../../_static/documentation_options.js?v=5929fcd5"></script>
+    <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <link rel="index" title="Index" href="../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../search.html" />
+    <link rel="next" title="cartographer/mapping/proto/serialization.proto" href="../proto/serialization.html" />
+    <link rel="prev" title="cartographer/mapping/internal/imu_based_pose_extrapolator.h" href="imu_based_pose_extrapolator.html" />
+   
+  <link rel="stylesheet" href="../../../_static/custom.css" type="text/css" />
+  
+
+  
+  
+
+  </head><body>
+  
+
+    <div class="document">
+      <div class="documentwrapper">
+        <div class="bodywrapper">
+          
+
+          <div class="body" role="main">
+            
+  <section id="cartographer-mapping-internal-motion-filter-h">
+<h1>cartographer/mapping/internal/motion_filter.h<a class="headerlink" href="#cartographer-mapping-internal-motion-filter-h" title="Link to this heading">¶</a></h1>
+<section id="overview">
+<h2>Overview<a class="headerlink" href="#overview" title="Link to this heading">¶</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">MotionFilter</span></code> takes poses as input and filters them to produce fewer poses. It decides whether a new scan-matched pose is similar enough to the last accepted pose that inserting it would be redundant. This keeps the number of nodes and submap updates manageable and reduces computation.</p>
+</section>
+<section id="class-cartographer-mapping-motionfilter">
+<h2>Class: <code class="docutils literal notranslate"><span class="pre">cartographer::mapping::MotionFilter</span></code><a class="headerlink" href="#class-cartographer-mapping-motionfilter" title="Link to this heading">¶</a></h2>
+<section id="construction">
+<h3>Construction<a class="headerlink" href="#construction" title="Link to this heading">¶</a></h3>
+<div class="highlight-cpp notranslate"><div class="highlight"><pre><span></span><span class="k">explicit</span><span class="w"> </span><span class="n">MotionFilter</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">proto</span><span class="o">::</span><span class="n">MotionFilterOptions</span><span class="o">&amp;</span><span class="w"> </span><span class="n">options</span><span class="p">);</span>
+</pre></div>
+</div>
+</section>
+<section id="issimilar">
+<h3>IsSimilar<a class="headerlink" href="#issimilar" title="Link to this heading">¶</a></h3>
+<div class="highlight-cpp notranslate"><div class="highlight"><pre><span></span><span class="c1">// If the accumulated motion (linear, rotational, or time) is above the</span>
+<span class="c1">// threshold, returns false. Otherwise the relative motion is accumulated and</span>
+<span class="c1">// true is returned.</span>
+<span class="kt">bool</span><span class="w"> </span><span class="nf">IsSimilar</span><span class="p">(</span><span class="n">common</span><span class="o">::</span><span class="n">Time</span><span class="w"> </span><span class="n">time</span><span class="p">,</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">transform</span><span class="o">::</span><span class="n">Rigid3d</span><span class="o">&amp;</span><span class="w"> </span><span class="n">pose</span><span class="p">);</span>
+</pre></div>
+</div>
+<p>The logic:</p>
+<div class="highlight-cpp notranslate"><div class="highlight"><pre><span></span><span class="o">++</span><span class="n">num_total_</span><span class="p">;</span>
+<span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">num_total_</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="o">&amp;&amp;</span>
+<span class="w">    </span><span class="n">time</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">last_time_</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="n">FromSeconds</span><span class="p">(</span><span class="n">options_</span><span class="p">.</span><span class="n">max_time_seconds</span><span class="p">())</span><span class="w"> </span><span class="o">&amp;&amp;</span>
+<span class="w">    </span><span class="p">(</span><span class="n">pose</span><span class="p">.</span><span class="n">translation</span><span class="p">()</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">last_pose_</span><span class="p">.</span><span class="n">translation</span><span class="p">()).</span><span class="n">norm</span><span class="p">()</span><span class="w"> </span><span class="o">&lt;=</span>
+<span class="w">        </span><span class="n">options_</span><span class="p">.</span><span class="n">max_distance_meters</span><span class="p">()</span><span class="w"> </span><span class="o">&amp;&amp;</span>
+<span class="w">    </span><span class="n">GetAngle</span><span class="p">(</span><span class="n">pose</span><span class="p">.</span><span class="n">inverse</span><span class="p">()</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">last_pose_</span><span class="p">)</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="n">options_</span><span class="p">.</span><span class="n">max_angle_radians</span><span class="p">())</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="nb">true</span><span class="p">;</span><span class="w">   </span><span class="c1">// Too similar to the last accepted pose: drop this one.</span>
+<span class="p">}</span>
+<span class="n">last_time_</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">time</span><span class="p">;</span>
+<span class="n">last_pose_</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">pose</span><span class="p">;</span>
+<span class="o">++</span><span class="n">num_different_</span><span class="p">;</span>
+<span class="k">return</span><span class="w"> </span><span class="nb">false</span><span class="p">;</span><span class="w">    </span><span class="c1">// Different enough: accept and remember this pose.</span>
+</pre></div>
+</div>
+<p>A pose is considered <em>similar</em> (and therefore dropped) only when <strong>all three</strong> thresholds are satisfied simultaneously: the time elapsed since the last accepted pose is within <code class="docutils literal notranslate"><span class="pre">max_time_seconds</span></code>, the translational distance is within <code class="docutils literal notranslate"><span class="pre">max_distance_meters</span></code>, and the relative rotation angle is within <code class="docutils literal notranslate"><span class="pre">max_angle_radians</span></code>. As soon as one criterion is exceeded the pose is accepted and becomes the new reference.</p>
+<p>Every 500 total poses the filter logs the reduction ratio (<code class="docutils literal notranslate"><span class="pre">num_different</span> <span class="pre">/</span> <span class="pre">num_total</span></code>).</p>
+</section>
+</section>
+<section id="options">
+<h2>Options<a class="headerlink" href="#options" title="Link to this heading">¶</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">proto::MotionFilterOptions</span></code>:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Field</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Meaning</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">max_time_seconds</span></code></p></td>
+<td><p>double</p></td>
+<td><p>Maximum elapsed time below which a pose can be considered similar</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">max_distance_meters</span></code></p></td>
+<td><p>double</p></td>
+<td><p>Maximum translation below which a pose can be considered similar</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">max_angle_radians</span></code></p></td>
+<td><p>double</p></td>
+<td><p>Maximum rotation below which a pose can be considered similar</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="configuration">
+<h2>Configuration<a class="headerlink" href="#configuration" title="Link to this heading">¶</a></h2>
+<p>From <code class="docutils literal notranslate"><span class="pre">trajectory_builder_2d.lua</span></code> / <code class="docutils literal notranslate"><span class="pre">trajectory_builder_3d.lua</span></code>:</p>
+<div class="highlight-lua notranslate"><div class="highlight"><pre><span></span><span class="nv">motion_filter</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="nv">max_time_seconds</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">0.5</span><span class="p">,</span>
+<span class="w">  </span><span class="nv">max_distance_meters</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">0.1</span><span class="p">,</span>
+<span class="w">  </span><span class="nv">max_angle_radians</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">0.1</span><span class="p">,</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">CreateMotionFilterOptions()</span></code> reads the three keys.</p>
+</section>
+<section id="role-in-the-slam-pipeline">
+<h2>Role in the SLAM Pipeline<a class="headerlink" href="#role-in-the-slam-pipeline" title="Link to this heading">¶</a></h2>
+<p>Both <code class="docutils literal notranslate"><span class="pre">LocalTrajectoryBuilder2D</span></code> and <code class="docutils literal notranslate"><span class="pre">LocalTrajectoryBuilder3D</span></code> call <code class="docutils literal notranslate"><span class="pre">motion_filter_.IsSimilar(time,</span> <span class="pre">pose_estimate)</span></code> before inserting a scan into the submaps. When it returns <code class="docutils literal notranslate"><span class="pre">true</span></code>, the <code class="docutils literal notranslate"><span class="pre">insertion_result</span></code> in the returned <code class="docutils literal notranslate"><span class="pre">MatchingResult</span></code> is <code class="docutils literal notranslate"><span class="pre">nullptr</span></code> and no new node data or submap update is produced, even though the local pose estimate is still reported.</p>
+</section>
+<section id="see-also">
+<h2>See Also<a class="headerlink" href="#see-also" title="Link to this heading">¶</a></h2>
+<ul class="simple">
+<li><p><a class="reference internal" href="2d/local_trajectory_builder_2d.html"><span class="std std-doc">LocalTrajectoryBuilder2D</span></a> — Uses the filter before submap insertion</p></li>
+<li><p><a class="reference internal" href="3d/local_trajectory_builder_3d.html"><span class="std std-doc">LocalTrajectoryBuilder3D</span></a> — Uses the filter before submap insertion</p></li>
+<li><p><a class="reference internal" href="../trajectory_builder_interface.html"><span class="std std-doc">TrajectoryBuilderInterface</span></a> — Nodes whose number the filter limits</p></li>
+</ul>
+</section>
+</section>
+
+
+          </div>
+          
+        </div>
+      </div>
+      <div class="sphinxsidebar" role="navigation" aria-label="Main">
+        <div class="sphinxsidebarwrapper">
+<h1 class="logo"><a href="../../../index.html">Project name not set</a></h1>
+
+
+
+
+
+
+
+
+
+<search id="searchbox" style="display: none" role="search">
+    <div class="searchformwrapper">
+    <form class="search" action="../../../search.html" method="get">
+      <input type="text" name="q" aria-labelledby="searchlabel" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Search"/>
+      <input type="submit" value="Go" />
+    </form>
+    </div>
+</search>
+<script>document.getElementById('searchbox').style.display = "block"</script><h3>Navigation</h3>
+<p class="caption" role="heading"><span class="caption-text">Repositories</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="../../overview.html">Cartographer Overview</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../../overview.html#core-architecture">Core Architecture</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../overview.html#configuration-system">Configuration System</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../overview.html#data-flow">Data Flow</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../overview.html#supported-platforms">Supported Platforms</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../overview.html#key-design-principles">Key Design Principles</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../overview.html#cross-references">Cross-References</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="../../overview.html#contents">Contents</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../cartographer_ros/cartographer_ros/overview.html">cartographer_ros</a></li>
+</ul>
+
+<div class="relations">
+<h3>Related Topics</h3>
+<ul>
+  <li><a href="../../../index.html">Documentation overview</a><ul>
+  <li><a href="../../overview.html">Cartographer Overview</a><ul>
+      <li>Previous: <a href="imu_based_pose_extrapolator.html" title="previous chapter">cartographer/mapping/internal/imu_based_pose_extrapolator.h</a></li>
+      <li>Next: <a href="../proto/serialization.html" title="next chapter">cartographer/mapping/proto/serialization.proto</a></li>
+  </ul></li>
+  </ul></li>
+</ul>
+</div>
+
+
+
+
+
+
+
+
+        </div>
+      </div>
+      <div class="clearer"></div>
+    </div>
+    <div class="footer">
+      &#169;.
+      
+      |
+      Powered by <a href="https://www.sphinx-doc.org/">Sphinx 9.1.0</a>
+      &amp; <a href="https://alabaster.readthedocs.io">Alabaster 1.0.0</a>
+      
+      |
+      <a href="../../../_sources/cartographer/mapping/internal/motion_filter.md.txt"
+          rel="nofollow">Page source</a>
+    </div>
+
+    
+
+    
+  </body>
+</html>

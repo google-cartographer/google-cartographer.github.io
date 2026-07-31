@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+
+<html lang="en" data-content_root="../../../">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>cartographer/mapping/3d/range_data_inserter_3d.h &#8212; Project name not set  documentation</title>
+    <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=5ecbeea2" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/basic.css?v=b08954a9" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/alabaster.css?v=27fed22d" />
+    <script src="../../../_static/documentation_options.js?v=5929fcd5"></script>
+    <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <link rel="index" title="Index" href="../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../search.html" />
+    <link rel="next" title="cartographer/mapping/3d/submap_3d.h" href="submap_3d.html" />
+    <link rel="prev" title="cartographer/mapping/3d/hybrid_grid.h" href="hybrid_grid.html" />
+   
+  <link rel="stylesheet" href="../../../_static/custom.css" type="text/css" />
+  
+
+  
+  
+
+  </head><body>
+  
+
+    <div class="document">
+      <div class="documentwrapper">
+        <div class="bodywrapper">
+          
+
+          <div class="body" role="main">
+            
+  <section id="cartographer-mapping-3d-range-data-inserter-3d-h">
+<h1>cartographer/mapping/3d/range_data_inserter_3d.h<a class="headerlink" href="#cartographer-mapping-3d-range-data-inserter-3d-h" title="Link to this heading">¶</a></h1>
+<section id="overview">
+<h2>Overview<a class="headerlink" href="#overview" title="Link to this heading">¶</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">RangeDataInserter3D</span></code> inserts 3D range data (hits and misses) into a <code class="docutils literal notranslate"><span class="pre">HybridGrid</span></code>, and optionally an <code class="docutils literal notranslate"><span class="pre">IntensityHybridGrid</span></code>, using precomputed log-odds lookup tables. It is the 3D counterpart of the 2D probability-grid range data inserter and is used by <code class="docutils literal notranslate"><span class="pre">Submap3D</span></code> to update its high- and low-resolution hybrid grids.</p>
+</section>
+<section id="class-cartographer-mapping-rangedatainserter3d">
+<h2>Class: <code class="docutils literal notranslate"><span class="pre">cartographer::mapping::RangeDataInserter3D</span></code><a class="headerlink" href="#class-cartographer-mapping-rangedatainserter3d" title="Link to this heading">¶</a></h2>
+<section id="construction">
+<h3>Construction<a class="headerlink" href="#construction" title="Link to this heading">¶</a></h3>
+<div class="highlight-cpp notranslate"><div class="highlight"><pre><span></span><span class="k">explicit</span><span class="w"> </span><span class="n">RangeDataInserter3D</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">proto</span><span class="o">::</span><span class="n">RangeDataInserterOptions3D</span><span class="o">&amp;</span><span class="w"> </span><span class="n">options</span><span class="p">);</span>
+</pre></div>
+</div>
+<p>Precomputes two lookup tables via <code class="docutils literal notranslate"><span class="pre">ComputeLookupTableToApplyOdds(Odds(p))</span></code>:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">hit_table_</span></code> from <code class="docutils literal notranslate"><span class="pre">hit_probability</span></code> (must be &gt; 0.5).</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">miss_table_</span></code> from <code class="docutils literal notranslate"><span class="pre">miss_probability</span></code> (must be &lt; 0.5).</p></li>
+</ul>
+</section>
+<section id="insert">
+<h3>Insert<a class="headerlink" href="#insert" title="Link to this heading">¶</a></h3>
+<div class="highlight-cpp notranslate"><div class="highlight"><pre><span></span><span class="kt">void</span><span class="w"> </span><span class="nf">Insert</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">sensor</span><span class="o">::</span><span class="n">RangeData</span><span class="o">&amp;</span><span class="w"> </span><span class="n">range_data</span><span class="p">,</span><span class="w"> </span><span class="n">HybridGrid</span><span class="o">*</span><span class="w"> </span><span class="n">hybrid_grid</span><span class="p">,</span>
+<span class="w">            </span><span class="n">IntensityHybridGrid</span><span class="o">*</span><span class="w"> </span><span class="n">intensity_hybrid_grid</span><span class="p">)</span><span class="w"> </span><span class="k">const</span><span class="p">;</span>
+</pre></div>
+</div>
+<p>Insertion order:</p>
+<ol class="arabic simple">
+<li><p><strong>Hits.</strong> Every point in <code class="docutils literal notranslate"><span class="pre">range_data.returns</span></code> is rasterized into its voxel and the <code class="docutils literal notranslate"><span class="pre">hit_table_</span></code> is applied with <code class="docutils literal notranslate"><span class="pre">ApplyLookupTable</span></code>. Hits are inserted before misses so that a hit in a cell is never overwritten by a miss in the same cell — hits have priority.</p></li>
+<li><p><strong>Misses.</strong> <code class="docutils literal notranslate"><span class="pre">InsertMissesIntoGrid</span></code> casts a ray from <code class="docutils literal notranslate"><span class="pre">range_data.origin</span></code> to each hit voxel. The number of samples along the ray equals the Chebyshev distance between the origin and hit cells, and only the last <code class="docutils literal notranslate"><span class="pre">num_free_space_voxels</span></code> voxels before the hit are updated with <code class="docutils literal notranslate"><span class="pre">miss_table_</span></code> (for performance). This frees up space directly in front of surfaces.</p></li>
+<li><p><strong>Intensities.</strong> If an intensity grid is provided and the point cloud carries intensities, points with intensity above <code class="docutils literal notranslate"><span class="pre">intensity_threshold</span></code> are skipped and the rest are added via <code class="docutils literal notranslate"><span class="pre">IntensityHybridGrid::AddIntensity</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">hybrid_grid-&gt;FinishUpdate()</span></code> finalizes the batch of updates for the grid’s internal caching.</p></li>
+</ol>
+<div class="highlight-cpp notranslate"><div class="highlight"><pre><span></span><span class="kt">void</span><span class="w"> </span><span class="nf">InsertMissesIntoGrid</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">vector</span><span class="o">&lt;</span><span class="n">uint16</span><span class="o">&gt;&amp;</span><span class="w"> </span><span class="n">miss_table</span><span class="p">,</span>
+<span class="w">                          </span><span class="k">const</span><span class="w"> </span><span class="n">Eigen</span><span class="o">::</span><span class="n">Vector3f</span><span class="o">&amp;</span><span class="w"> </span><span class="n">origin</span><span class="p">,</span>
+<span class="w">                          </span><span class="k">const</span><span class="w"> </span><span class="n">sensor</span><span class="o">::</span><span class="n">PointCloud</span><span class="o">&amp;</span><span class="w"> </span><span class="n">returns</span><span class="p">,</span>
+<span class="w">                          </span><span class="n">HybridGrid</span><span class="o">*</span><span class="w"> </span><span class="n">hybrid_grid</span><span class="p">,</span>
+<span class="w">                          </span><span class="k">const</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">num_free_space_voxels</span><span class="p">);</span>
+</pre></div>
+</div>
+</section>
+</section>
+<section id="options">
+<h2>Options<a class="headerlink" href="#options" title="Link to this heading">¶</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">proto::RangeDataInserterOptions3D</span></code>:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Field</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Meaning</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">hit_probability</span></code></p></td>
+<td><p>double</p></td>
+<td><p>Occupancy probability applied to hit voxels (must be &gt; 0.5)</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">miss_probability</span></code></p></td>
+<td><p>double</p></td>
+<td><p>Occupancy probability applied to miss voxels (must be &lt; 0.5)</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">num_free_space_voxels</span></code></p></td>
+<td><p>int</p></td>
+<td><p>Number of voxels before each hit updated as free space</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">intensity_threshold</span></code></p></td>
+<td><p>double</p></td>
+<td><p>Only intensities below this value are inserted</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="configuration">
+<h2>Configuration<a class="headerlink" href="#configuration" title="Link to this heading">¶</a></h2>
+<p>From <code class="docutils literal notranslate"><span class="pre">trajectory_builder_3d.lua</span></code> (embedded in <code class="docutils literal notranslate"><span class="pre">submaps</span></code>):</p>
+<div class="highlight-lua notranslate"><div class="highlight"><pre><span></span><span class="nv">range_data_inserter</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="nv">hit_probability</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">0.55</span><span class="p">,</span>
+<span class="w">  </span><span class="nv">miss_probability</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">0.49</span><span class="p">,</span>
+<span class="w">  </span><span class="nv">num_free_space_voxels</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">5</span><span class="p">,</span>
+<span class="w">  </span><span class="nv">intensity_threshold</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">0.95</span><span class="p">,</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">CreateRangeDataInserterOptions3D()</span></code> reads the four keys and validates the hit/miss probability bounds.</p>
+</section>
+<section id="role-in-the-slam-pipeline">
+<h2>Role in the SLAM Pipeline<a class="headerlink" href="#role-in-the-slam-pipeline" title="Link to this heading">¶</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">Submap3D::InsertData</span></code> uses this inserter to update the high-resolution hybrid grid, the low-resolution hybrid grid, and (when configured) the intensity hybrid grid. Because a <code class="docutils literal notranslate"><span class="pre">RangeDataInserter3D</span></code> instance is shared between submaps, the precomputed lookup tables are built once.</p>
+</section>
+<section id="see-also">
+<h2>See Also<a class="headerlink" href="#see-also" title="Link to this heading">¶</a></h2>
+<ul class="simple">
+<li><p><a class="reference internal" href="submap_3d.html"><span class="std std-doc">Submap3D</span></a> — Owns and applies the inserter</p></li>
+<li><p><a class="reference internal" href="hybrid_grid.html"><span class="std std-doc">HybridGrid</span></a> — The grid being updated</p></li>
+<li><p><a class="reference internal" href="../../sensor/range_data.html"><span class="std std-doc">RangeData</span></a> — The input data structure</p></li>
+<li><p><a class="reference internal" href="../2d/probability_grid.html"><span class="std std-doc">ProbabilityGrid</span></a> — 2D counterpart</p></li>
+</ul>
+</section>
+</section>
+
+
+          </div>
+          
+        </div>
+      </div>
+      <div class="sphinxsidebar" role="navigation" aria-label="Main">
+        <div class="sphinxsidebarwrapper">
+<h1 class="logo"><a href="../../../index.html">Project name not set</a></h1>
+
+
+
+
+
+
+
+
+
+<search id="searchbox" style="display: none" role="search">
+    <div class="searchformwrapper">
+    <form class="search" action="../../../search.html" method="get">
+      <input type="text" name="q" aria-labelledby="searchlabel" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Search"/>
+      <input type="submit" value="Go" />
+    </form>
+    </div>
+</search>
+<script>document.getElementById('searchbox').style.display = "block"</script><h3>Navigation</h3>
+<p class="caption" role="heading"><span class="caption-text">Repositories</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="../../overview.html">Cartographer Overview</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../../overview.html#core-architecture">Core Architecture</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../overview.html#configuration-system">Configuration System</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../overview.html#data-flow">Data Flow</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../overview.html#supported-platforms">Supported Platforms</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../overview.html#key-design-principles">Key Design Principles</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../overview.html#cross-references">Cross-References</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="../../overview.html#contents">Contents</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../cartographer_ros/cartographer_ros/overview.html">cartographer_ros</a></li>
+</ul>
+
+<div class="relations">
+<h3>Related Topics</h3>
+<ul>
+  <li><a href="../../../index.html">Documentation overview</a><ul>
+  <li><a href="../../overview.html">Cartographer Overview</a><ul>
+      <li>Previous: <a href="hybrid_grid.html" title="previous chapter">cartographer/mapping/3d/hybrid_grid.h</a></li>
+      <li>Next: <a href="submap_3d.html" title="next chapter">cartographer/mapping/3d/submap_3d.h</a></li>
+  </ul></li>
+  </ul></li>
+</ul>
+</div>
+
+
+
+
+
+
+
+
+        </div>
+      </div>
+      <div class="clearer"></div>
+    </div>
+    <div class="footer">
+      &#169;.
+      
+      |
+      Powered by <a href="https://www.sphinx-doc.org/">Sphinx 9.1.0</a>
+      &amp; <a href="https://alabaster.readthedocs.io">Alabaster 1.0.0</a>
+      
+      |
+      <a href="../../../_sources/cartographer/mapping/3d/range_data_inserter_3d.md.txt"
+          rel="nofollow">Page source</a>
+    </div>
+
+    
+
+    
+  </body>
+</html>

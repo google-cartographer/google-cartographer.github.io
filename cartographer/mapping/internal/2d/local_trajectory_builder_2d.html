@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+
+<html lang="en" data-content_root="../../../../">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>cartographer/mapping/internal/2d/local_trajectory_builder_2d.h &#8212; Project name not set  documentation</title>
+    <link rel="stylesheet" type="text/css" href="../../../../_static/pygments.css?v=5ecbeea2" />
+    <link rel="stylesheet" type="text/css" href="../../../../_static/basic.css?v=b08954a9" />
+    <link rel="stylesheet" type="text/css" href="../../../../_static/alabaster.css?v=27fed22d" />
+    <script src="../../../../_static/documentation_options.js?v=5929fcd5"></script>
+    <script src="../../../../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <link rel="index" title="Index" href="../../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../../search.html" />
+    <link rel="next" title="cartographer/mapping/internal/2d/scan_matching/ceres_scan_matcher_2d.h" href="scan_matching/ceres_scan_matcher_2d.html" />
+    <link rel="prev" title="cartographer/mapping/3d/submap_3d.h" href="../../3d/submap_3d.html" />
+   
+  <link rel="stylesheet" href="../../../../_static/custom.css" type="text/css" />
+  
+
+  
+  
+
+  </head><body>
+  
+
+    <div class="document">
+      <div class="documentwrapper">
+        <div class="bodywrapper">
+          
+
+          <div class="body" role="main">
+            
+  <section id="cartographer-mapping-internal-2d-local-trajectory-builder-2d-h">
+<h1>cartographer/mapping/internal/2d/local_trajectory_builder_2d.h<a class="headerlink" href="#cartographer-mapping-internal-2d-local-trajectory-builder-2d-h" title="Link to this heading">¶</a></h1>
+<section id="overview">
+<h2>Overview<a class="headerlink" href="#overview" title="Link to this heading">¶</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">LocalTrajectoryBuilder2D</span></code> wires up the 2D local SLAM stack — pose extrapolation, range data accumulation and filtering, scan matching, and submap insertion — without loop closure. It is the internal per-trajectory engine behind the public <code class="docutils literal notranslate"><span class="pre">TrajectoryBuilderInterface</span></code> for 2D SLAM and produces <code class="docutils literal notranslate"><span class="pre">MatchingResult</span></code> objects that feed the pose graph.</p>
+</section>
+<section id="class-cartographer-mapping-localtrajectorybuilder2d">
+<h2>Class: <code class="docutils literal notranslate"><span class="pre">cartographer::mapping::LocalTrajectoryBuilder2D</span></code><a class="headerlink" href="#class-cartographer-mapping-localtrajectorybuilder2d" title="Link to this heading">¶</a></h2>
+<section id="constructor">
+<h3>Constructor<a class="headerlink" href="#constructor" title="Link to this heading">¶</a></h3>
+<div class="highlight-cpp notranslate"><div class="highlight"><pre><span></span><span class="n">LocalTrajectoryBuilder2D</span><span class="p">(</span>
+<span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="n">proto</span><span class="o">::</span><span class="n">LocalTrajectoryBuilderOptions2D</span><span class="o">&amp;</span><span class="w"> </span><span class="n">options</span><span class="p">,</span>
+<span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">vector</span><span class="o">&lt;</span><span class="n">std</span><span class="o">::</span><span class="n">string</span><span class="o">&gt;&amp;</span><span class="w"> </span><span class="n">expected_range_sensor_ids</span><span class="p">);</span>
+</pre></div>
+</div>
+<p>Initializes the <code class="docutils literal notranslate"><span class="pre">ActiveSubmaps2D</span></code>, <code class="docutils literal notranslate"><span class="pre">MotionFilter</span></code>, real-time correlative scan matcher, Ceres scan matcher, and a <code class="docutils literal notranslate"><span class="pre">RangeDataCollator</span></code> for the expected range sensor IDs.</p>
+</section>
+<section id="result-types">
+<h3>Result Types<a class="headerlink" href="#result-types" title="Link to this heading">¶</a></h3>
+<div class="highlight-cpp notranslate"><div class="highlight"><pre><span></span><span class="k">struct</span><span class="w"> </span><span class="nc">InsertionResult</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">std</span><span class="o">::</span><span class="n">shared_ptr</span><span class="o">&lt;</span><span class="k">const</span><span class="w"> </span><span class="n">TrajectoryNode</span><span class="o">::</span><span class="n">Data</span><span class="o">&gt;</span><span class="w"> </span><span class="n">constant_data</span><span class="p">;</span>
+<span class="w">  </span><span class="n">std</span><span class="o">::</span><span class="n">vector</span><span class="o">&lt;</span><span class="n">std</span><span class="o">::</span><span class="n">shared_ptr</span><span class="o">&lt;</span><span class="k">const</span><span class="w"> </span><span class="n">Submap2D</span><span class="o">&gt;&gt;</span><span class="w"> </span><span class="n">insertion_submaps</span><span class="p">;</span>
+<span class="p">};</span>
+
+<span class="k">struct</span><span class="w"> </span><span class="nc">MatchingResult</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">common</span><span class="o">::</span><span class="n">Time</span><span class="w"> </span><span class="n">time</span><span class="p">;</span>
+<span class="w">  </span><span class="n">transform</span><span class="o">::</span><span class="n">Rigid3d</span><span class="w"> </span><span class="n">local_pose</span><span class="p">;</span>
+<span class="w">  </span><span class="n">sensor</span><span class="o">::</span><span class="n">RangeData</span><span class="w"> </span><span class="n">range_data_in_local</span><span class="p">;</span>
+<span class="w">  </span><span class="c1">// &#39;nullptr&#39; if dropped by the motion filter.</span>
+<span class="w">  </span><span class="n">std</span><span class="o">::</span><span class="n">unique_ptr</span><span class="o">&lt;</span><span class="k">const</span><span class="w"> </span><span class="n">InsertionResult</span><span class="o">&gt;</span><span class="w"> </span><span class="n">insertion_result</span><span class="p">;</span>
+<span class="p">};</span>
+</pre></div>
+</div>
+</section>
+<section id="public-methods">
+<h3>Public Methods<a class="headerlink" href="#public-methods" title="Link to this heading">¶</a></h3>
+<div class="highlight-cpp notranslate"><div class="highlight"><pre><span></span><span class="n">std</span><span class="o">::</span><span class="n">unique_ptr</span><span class="o">&lt;</span><span class="n">MatchingResult</span><span class="o">&gt;</span><span class="w"> </span><span class="n">AddRangeData</span><span class="p">(</span>
+<span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">string</span><span class="o">&amp;</span><span class="w"> </span><span class="n">sensor_id</span><span class="p">,</span>
+<span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="n">sensor</span><span class="o">::</span><span class="n">TimedPointCloudData</span><span class="o">&amp;</span><span class="w"> </span><span class="n">range_data</span><span class="p">);</span>
+<span class="kt">void</span><span class="w"> </span><span class="nf">AddImuData</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">sensor</span><span class="o">::</span><span class="n">ImuData</span><span class="o">&amp;</span><span class="w"> </span><span class="n">imu_data</span><span class="p">);</span>
+<span class="kt">void</span><span class="w"> </span><span class="nf">AddOdometryData</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">sensor</span><span class="o">::</span><span class="n">OdometryData</span><span class="o">&amp;</span><span class="w"> </span><span class="n">odometry_data</span><span class="p">);</span>
+
+<span class="k">static</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">RegisterMetrics</span><span class="p">(</span><span class="n">metrics</span><span class="o">::</span><span class="n">FamilyFactory</span><span class="o">*</span><span class="w"> </span><span class="n">family_factory</span><span class="p">);</span>
+</pre></div>
+</div>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">AddRangeData()</span></code> — Returns a <code class="docutils literal notranslate"><span class="pre">MatchingResult</span></code> when range data accumulation completes, otherwise <code class="docutils literal notranslate"><span class="pre">nullptr</span></code>. <code class="docutils literal notranslate"><span class="pre">TimedPointCloudData::time</span></code> is the time of the last point; <code class="docutils literal notranslate"><span class="pre">ranges</span></code> carry per-point relative times.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">AddImuData()</span></code> — Only valid when <code class="docutils literal notranslate"><span class="pre">use_imu_data</span></code> is enabled; feeds the extrapolator.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">AddOdometryData()</span></code> — Feeds the extrapolator once it is initialized.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">RegisterMetrics()</span></code> — Exposes latency, real-time ratio, CPU ratio, scan matcher scores/costs/residuals gauges and histograms.</p></li>
+</ul>
+</section>
+</section>
+<section id="local-slam-pipeline">
+<h2>Local SLAM Pipeline<a class="headerlink" href="#local-slam-pipeline" title="Link to this heading">¶</a></h2>
+<section id="synchronization-and-accumulation">
+<h3>1. Synchronization and Accumulation<a class="headerlink" href="#synchronization-and-accumulation" title="Link to this heading">¶</a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">AddRangeData</span></code> first runs data through the <code class="docutils literal notranslate"><span class="pre">RangeDataCollator</span></code>, which buffers single-sensor scans until all expected range sensors contribute data at the same timestamp. It then extrapolates a pose for every point in the synchronized scan using the <code class="docutils literal notranslate"><span class="pre">PoseExtrapolator</span></code>, so points acquired during motion are transformed into the local frame with per-point poses.</p>
+<p>Each point is range-filtered:</p>
+<ul class="simple">
+<li><p>Points below <code class="docutils literal notranslate"><span class="pre">min_range</span></code> are dropped.</p></li>
+<li><p>Points within <code class="docutils literal notranslate"><span class="pre">[min_range,</span> <span class="pre">max_range]</span></code> become hits (<code class="docutils literal notranslate"><span class="pre">returns</span></code>).</p></li>
+<li><p>Points beyond <code class="docutils literal notranslate"><span class="pre">max_range</span></code> are turned into misses projected to <code class="docutils literal notranslate"><span class="pre">missing_data_ray_length</span></code>.</p></li>
+</ul>
+<p>Data is accumulated until <code class="docutils literal notranslate"><span class="pre">num_accumulated_range_data</span></code> scans have been merged, then processed in <code class="docutils literal notranslate"><span class="pre">AddAccumulatedRangeData</span></code>.</p>
+</section>
+<section id="gravity-alignment-and-filtering">
+<h3>2. Gravity Alignment and Filtering<a class="headerlink" href="#gravity-alignment-and-filtering" title="Link to this heading">¶</a></h3>
+<div class="highlight-cpp notranslate"><div class="highlight"><pre><span></span><span class="n">sensor</span><span class="o">::</span><span class="n">RangeData</span><span class="w"> </span><span class="nf">TransformToGravityAlignedFrameAndFilter</span><span class="p">(</span>
+<span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="n">transform</span><span class="o">::</span><span class="n">Rigid3f</span><span class="o">&amp;</span><span class="w"> </span><span class="n">transform_to_gravity_aligned_frame</span><span class="p">,</span>
+<span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="n">sensor</span><span class="o">::</span><span class="n">RangeData</span><span class="o">&amp;</span><span class="w"> </span><span class="n">range_data</span><span class="p">)</span><span class="w"> </span><span class="k">const</span><span class="p">;</span>
+</pre></div>
+</div>
+<p>The accumulated range data is transformed into a gravity-aligned frame, cropped in z to <code class="docutils literal notranslate"><span class="pre">[min_z,</span> <span class="pre">max_z]</span></code>, and voxel filtered with <code class="docutils literal notranslate"><span class="pre">voxel_filter_size</span></code>. A gravity-aligned pose prediction is computed by projecting the extrapolated pose and removing gravity alignment.</p>
+</section>
+<section id="scan-matching">
+<h3>3. Scan Matching<a class="headerlink" href="#scan-matching" title="Link to this heading">¶</a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">ScanMatch()</span></code> matches <code class="docutils literal notranslate"><span class="pre">filtered_gravity_aligned_point_cloud</span></code> against the front submap:</p>
+<ol class="arabic simple">
+<li><p>If <code class="docutils literal notranslate"><span class="pre">use_online_correlative_scan_matching</span></code> is set, the <code class="docutils literal notranslate"><span class="pre">RealTimeCorrelativeScanMatcher2D</span></code> refines the pose prediction into an <code class="docutils literal notranslate"><span class="pre">initial_ceres_pose</span></code> and its score is recorded.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">CeresScanMatcher2D::Match</span></code> is then run with the target translation from the prediction, producing the final <code class="docutils literal notranslate"><span class="pre">pose_observation</span></code> (a <code class="docutils literal notranslate"><span class="pre">Rigid2d</span></code>).</p></li>
+<li><p>Residual distance and angle versus the prediction are recorded as metrics.</p></li>
+</ol>
+<p>The resulting 2D pose is embedded in 3D and combined with gravity alignment to form the final <code class="docutils literal notranslate"><span class="pre">pose_estimate</span></code>, which is fed back into the extrapolator via <code class="docutils literal notranslate"><span class="pre">AddPose</span></code>.</p>
+</section>
+<section id="submap-insertion">
+<h3>4. Submap Insertion<a class="headerlink" href="#submap-insertion" title="Link to this heading">¶</a></h3>
+<div class="highlight-cpp notranslate"><div class="highlight"><pre><span></span><span class="n">std</span><span class="o">::</span><span class="n">unique_ptr</span><span class="o">&lt;</span><span class="n">InsertionResult</span><span class="o">&gt;</span><span class="w"> </span><span class="n">InsertIntoSubmap</span><span class="p">(</span>
+<span class="w">    </span><span class="n">common</span><span class="o">::</span><span class="n">Time</span><span class="w"> </span><span class="n">time</span><span class="p">,</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">sensor</span><span class="o">::</span><span class="n">RangeData</span><span class="o">&amp;</span><span class="w"> </span><span class="n">range_data_in_local</span><span class="p">,</span>
+<span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="n">sensor</span><span class="o">::</span><span class="n">PointCloud</span><span class="o">&amp;</span><span class="w"> </span><span class="n">filtered_gravity_aligned_point_cloud</span><span class="p">,</span>
+<span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="n">transform</span><span class="o">::</span><span class="n">Rigid3d</span><span class="o">&amp;</span><span class="w"> </span><span class="n">pose_estimate</span><span class="p">,</span>
+<span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="n">Eigen</span><span class="o">::</span><span class="n">Quaterniond</span><span class="o">&amp;</span><span class="w"> </span><span class="n">gravity_alignment</span><span class="p">);</span>
+</pre></div>
+</div>
+<p>The <code class="docutils literal notranslate"><span class="pre">MotionFilter</span></code> decides whether the pose moved enough to warrant insertion. If so, the range data is inserted into the active submaps and an <code class="docutils literal notranslate"><span class="pre">InsertionResult</span></code> is produced carrying the <code class="docutils literal notranslate"><span class="pre">TrajectoryNode::Data</span></code> (time, gravity alignment, filtered gravity-aligned point cloud, pose estimate) and the affected submaps. The 3D-only fields (<code class="docutils literal notranslate"><span class="pre">high_resolution_point_cloud</span></code>, <code class="docutils literal notranslate"><span class="pre">low_resolution_point_cloud</span></code>, <code class="docutils literal notranslate"><span class="pre">rotational_scan_matcher_histogram</span></code>) are empty in 2D.</p>
+</section>
+<section id="extrapolator-initialization">
+<h3>Extrapolator Initialization<a class="headerlink" href="#extrapolator-initialization" title="Link to this heading">¶</a></h3>
+<div class="highlight-cpp notranslate"><div class="highlight"><pre><span></span><span class="kt">void</span><span class="w"> </span><span class="nf">InitializeExtrapolator</span><span class="p">(</span><span class="n">common</span><span class="o">::</span><span class="n">Time</span><span class="w"> </span><span class="n">time</span><span class="p">);</span>
+</pre></div>
+</div>
+<p>The extrapolator is a constant-velocity <code class="docutils literal notranslate"><span class="pre">PoseExtrapolator</span></code> (the IMU-based variant is not used in 2D). If no IMU is used, it is initialized lazily on the first range data; otherwise it is initialized by the first IMU message.</p>
+</section>
+</section>
+<section id="configuration">
+<h2>Configuration<a class="headerlink" href="#configuration" title="Link to this heading">¶</a></h2>
+<p>From <code class="docutils literal notranslate"><span class="pre">trajectory_builder_2d.lua</span></code>:</p>
+<div class="highlight-lua notranslate"><div class="highlight"><pre><span></span><span class="nv">TRAJECTORY_BUILDER_2D</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="nv">min_range</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">1.</span><span class="p">,</span>
+<span class="w">  </span><span class="nv">max_range</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">60.</span><span class="p">,</span>
+<span class="w">  </span><span class="nv">min_z</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">-</span><span class="mf">1.4</span><span class="p">,</span>
+<span class="w">  </span><span class="nv">max_z</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">1.6</span><span class="p">,</span>
+<span class="w">  </span><span class="nv">missing_data_ray_length</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">5.</span><span class="p">,</span>
+<span class="w">  </span><span class="nv">num_accumulated_range_data</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span>
+<span class="w">  </span><span class="nv">voxel_filter_size</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">0.025</span><span class="p">,</span>
+<span class="w">  </span><span class="nv">use_imu_data</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span>
+<span class="w">  </span><span class="nv">use_online_correlative_scan_matching</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">false</span><span class="p">,</span>
+<span class="w">  </span><span class="nv">adaptive_voxel_filter</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="p">...</span><span class="w"> </span><span class="p">},</span>
+<span class="w">  </span><span class="nv">motion_filter</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="p">...</span><span class="w"> </span><span class="p">},</span>
+<span class="w">  </span><span class="nv">real_time_correlative_scan_matcher</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="p">...</span><span class="w"> </span><span class="p">},</span>
+<span class="w">  </span><span class="nv">ceres_scan_matcher</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="p">...</span><span class="w"> </span><span class="p">},</span>
+<span class="w">  </span><span class="nv">submaps</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="p">...</span><span class="w"> </span><span class="p">},</span>
+<span class="w">  </span><span class="nv">pose_extrapolator</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="p">...</span><span class="w"> </span><span class="p">},</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+</section>
+<section id="see-also">
+<h2>See Also<a class="headerlink" href="#see-also" title="Link to this heading">¶</a></h2>
+<ul class="simple">
+<li><p><a class="reference internal" href="scan_matching/ceres_scan_matcher_2d.html"><span class="std std-doc">CeresScanMatcher2D</span></a> — Nonlinear refinement stage</p></li>
+<li><p><a class="reference internal" href="scan_matching/real_time_correlative_scan_matcher_2d.html"><span class="std std-doc">RealTimeCorrelativeScanMatcher2D</span></a> — Optional online coarse matcher</p></li>
+<li><p><a class="reference internal" href="../motion_filter.html"><span class="std std-doc">MotionFilter</span></a> — Drops similar poses before insertion</p></li>
+<li><p><a class="reference internal" href="../3d/local_trajectory_builder_3d.html"><span class="std std-doc">LocalTrajectoryBuilder3D</span></a> — 3D counterpart</p></li>
+</ul>
+</section>
+</section>
+
+
+          </div>
+          
+        </div>
+      </div>
+      <div class="sphinxsidebar" role="navigation" aria-label="Main">
+        <div class="sphinxsidebarwrapper">
+<h1 class="logo"><a href="../../../../index.html">Project name not set</a></h1>
+
+
+
+
+
+
+
+
+
+<search id="searchbox" style="display: none" role="search">
+    <div class="searchformwrapper">
+    <form class="search" action="../../../../search.html" method="get">
+      <input type="text" name="q" aria-labelledby="searchlabel" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Search"/>
+      <input type="submit" value="Go" />
+    </form>
+    </div>
+</search>
+<script>document.getElementById('searchbox').style.display = "block"</script><h3>Navigation</h3>
+<p class="caption" role="heading"><span class="caption-text">Repositories</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="../../../overview.html">Cartographer Overview</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../../../overview.html#core-architecture">Core Architecture</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../overview.html#configuration-system">Configuration System</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../overview.html#data-flow">Data Flow</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../overview.html#supported-platforms">Supported Platforms</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../overview.html#key-design-principles">Key Design Principles</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../overview.html#cross-references">Cross-References</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="../../../overview.html#contents">Contents</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../cartographer_ros/cartographer_ros/overview.html">cartographer_ros</a></li>
+</ul>
+
+<div class="relations">
+<h3>Related Topics</h3>
+<ul>
+  <li><a href="../../../../index.html">Documentation overview</a><ul>
+  <li><a href="../../../overview.html">Cartographer Overview</a><ul>
+      <li>Previous: <a href="../../3d/submap_3d.html" title="previous chapter">cartographer/mapping/3d/submap_3d.h</a></li>
+      <li>Next: <a href="scan_matching/ceres_scan_matcher_2d.html" title="next chapter">cartographer/mapping/internal/2d/scan_matching/ceres_scan_matcher_2d.h</a></li>
+  </ul></li>
+  </ul></li>
+</ul>
+</div>
+
+
+
+
+
+
+
+
+        </div>
+      </div>
+      <div class="clearer"></div>
+    </div>
+    <div class="footer">
+      &#169;.
+      
+      |
+      Powered by <a href="https://www.sphinx-doc.org/">Sphinx 9.1.0</a>
+      &amp; <a href="https://alabaster.readthedocs.io">Alabaster 1.0.0</a>
+      
+      |
+      <a href="../../../../_sources/cartographer/mapping/internal/2d/local_trajectory_builder_2d.md.txt"
+          rel="nofollow">Page source</a>
+    </div>
+
+    
+
+    
+  </body>
+</html>

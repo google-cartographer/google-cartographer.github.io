@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+
+<html lang="en" data-content_root="../../">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>package.xml &#8212; Project name not set  documentation</title>
+    <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=5ecbeea2" />
+    <link rel="stylesheet" type="text/css" href="../../_static/basic.css?v=b08954a9" />
+    <link rel="stylesheet" type="text/css" href="../../_static/alabaster.css?v=27fed22d" />
+    <script src="../../_static/documentation_options.js?v=5929fcd5"></script>
+    <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" />
+    <link rel="next" title="rviz_plugin_description.xml" href="rviz_plugin_description.html" />
+    <link rel="prev" title="CMakeLists.txt" href="CMakeLists.html" />
+   
+  <link rel="stylesheet" href="../../_static/custom.css" type="text/css" />
+  
+
+  
+  
+
+  </head><body>
+  
+
+    <div class="document">
+      <div class="documentwrapper">
+        <div class="bodywrapper">
+          
+
+          <div class="body" role="main">
+            
+  <section id="package-xml">
+<h1>package.xml<a class="headerlink" href="#package-xml" title="Link to this heading">¶</a></h1>
+<p>The <code class="docutils literal notranslate"><span class="pre">package.xml</span></code> manifest declares <code class="docutils literal notranslate"><span class="pre">cartographer_rviz</span></code> as a ROS 2 package in package format 3, using the <code class="docutils literal notranslate"><span class="pre">ament_cmake</span></code> build type.</p>
+<section id="identity">
+<h2>Identity<a class="headerlink" href="#identity" title="Link to this heading">¶</a></h2>
+<ul class="simple">
+<li><p><strong>Name</strong>: <code class="docutils literal notranslate"><span class="pre">cartographer_rviz</span></code></p></li>
+<li><p><strong>Version</strong>: <code class="docutils literal notranslate"><span class="pre">2.0.9003</span></code> — this versioning scheme assumes upstream 2.0.0 plus local commits. The comment in the file explains that the patch part is computed as <code class="docutils literal notranslate"><span class="pre">(upstream_patch_version</span> <span class="pre">+</span> <span class="pre">900)</span> <span class="pre">*</span> <span class="pre">10</span></code>, giving room for intermediate releases; e.g. <code class="docutils literal notranslate"><span class="pre">2.0.9000</span></code> is 2.0.0 plus some commits, <code class="docutils literal notranslate"><span class="pre">2.0.9010</span></code> would be upstream 2.0.1, and so on.</p></li>
+<li><p><strong>Description</strong>: provides Cartographer’s RViz integration; Cartographer is a real-time SLAM system in 2D and 3D.</p></li>
+<li><p><strong>Maintainer</strong>: Chris Lalancette; <strong>Author</strong>: The Cartographer Authors.</p></li>
+<li><p><strong>License</strong>: Apache 2.0.</p></li>
+</ul>
+</section>
+<section id="dependencies">
+<h2>Dependencies<a class="headerlink" href="#dependencies" title="Link to this heading">¶</a></h2>
+<ul class="simple">
+<li><p><strong>Build tool</strong>: <code class="docutils literal notranslate"><span class="pre">ament_cmake</span></code>.</p></li>
+<li><p><strong>Runtime/build dependencies</strong>: <code class="docutils literal notranslate"><span class="pre">cartographer</span></code>, <code class="docutils literal notranslate"><span class="pre">cartographer_ros</span></code>, <code class="docutils literal notranslate"><span class="pre">cartographer_ros_msgs</span></code>, <code class="docutils literal notranslate"><span class="pre">eigen</span></code>, <code class="docutils literal notranslate"><span class="pre">libabsl-dev</span></code>, <code class="docutils literal notranslate"><span class="pre">pluginlib</span></code>, <code class="docutils literal notranslate"><span class="pre">rclcpp</span></code>, <code class="docutils literal notranslate"><span class="pre">rviz_common</span></code>, <code class="docutils literal notranslate"><span class="pre">rviz_ogre_vendor</span></code>, <code class="docutils literal notranslate"><span class="pre">rviz_rendering</span></code>.</p></li>
+</ul>
+</section>
+<section id="exports">
+<h2>Exports<a class="headerlink" href="#exports" title="Link to this heading">¶</a></h2>
+<p>The export section declares the <code class="docutils literal notranslate"><span class="pre">ament_cmake</span></code> build type and the RViz plugin entry point, pointing at <code class="docutils literal notranslate"><span class="pre">rviz_plugin_description.xml</span></code>:</p>
+<div class="highlight-xml notranslate"><div class="highlight"><pre><span></span><span class="nt">&lt;export&gt;</span>
+<span class="w">    </span><span class="nt">&lt;build_type&gt;</span>ament_cmake<span class="nt">&lt;/build_type&gt;</span>
+<span class="w">    </span><span class="nt">&lt;rviz</span><span class="w"> </span><span class="na">plugin=</span><span class="s">&quot;rviz_plugin_description.xml&quot;</span><span class="w"> </span><span class="nt">/&gt;</span>
+<span class="nt">&lt;/export&gt;</span>
+</pre></div>
+</div>
+</section>
+</section>
+
+
+          </div>
+          
+        </div>
+      </div>
+      <div class="sphinxsidebar" role="navigation" aria-label="Main">
+        <div class="sphinxsidebarwrapper">
+<h1 class="logo"><a href="../../index.html">Project name not set</a></h1>
+
+
+
+
+
+
+
+
+
+<search id="searchbox" style="display: none" role="search">
+    <div class="searchformwrapper">
+    <form class="search" action="../../search.html" method="get">
+      <input type="text" name="q" aria-labelledby="searchlabel" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Search"/>
+      <input type="submit" value="Go" />
+    </form>
+    </div>
+</search>
+<script>document.getElementById('searchbox').style.display = "block"</script><h3>Navigation</h3>
+<p class="caption" role="heading"><span class="caption-text">Repositories</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../../cartographer/overview.html">Cartographer Overview</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../cartographer_ros/overview.html">cartographer_ros</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../cartographer_ros/overview.html#purpose">Purpose</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../cartographer_ros/overview.html#components">Components</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../cartographer_ros/overview.html#repository-layout">Repository Layout</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../cartographer_ros/overview.html#cross-references">Cross-References</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="../cartographer_ros/overview.html#contents">Contents</a></li>
+</ul>
+</li>
+</ul>
+
+<div class="relations">
+<h3>Related Topics</h3>
+<ul>
+  <li><a href="../../index.html">Documentation overview</a><ul>
+  <li><a href="../cartographer_ros/overview.html">cartographer_ros</a><ul>
+  <li><a href="index.html">cartographer_rviz</a><ul>
+      <li>Previous: <a href="CMakeLists.html" title="previous chapter">CMakeLists.txt</a></li>
+      <li>Next: <a href="rviz_plugin_description.html" title="next chapter">rviz_plugin_description.xml</a></li>
+  </ul></li>
+  </ul></li>
+  </ul></li>
+</ul>
+</div>
+
+
+
+
+
+
+
+
+        </div>
+      </div>
+      <div class="clearer"></div>
+    </div>
+    <div class="footer">
+      &#169;.
+      
+      |
+      Powered by <a href="https://www.sphinx-doc.org/">Sphinx 9.1.0</a>
+      &amp; <a href="https://alabaster.readthedocs.io">Alabaster 1.0.0</a>
+      
+      |
+      <a href="../../_sources/cartographer_ros/cartographer_rviz/package.xml.md.txt"
+          rel="nofollow">Page source</a>
+    </div>
+
+    
+
+    
+  </body>
+</html>

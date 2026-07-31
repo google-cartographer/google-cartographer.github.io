@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+
+<html lang="en" data-content_root="../../../">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>cartographer/mapping/proto/serialization.proto &#8212; Project name not set  documentation</title>
+    <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=5ecbeea2" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/basic.css?v=b08954a9" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/alabaster.css?v=27fed22d" />
+    <script src="../../../_static/documentation_options.js?v=5929fcd5"></script>
+    <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <link rel="index" title="Index" href="../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../search.html" />
+    <link rel="next" title="cartographer/mapping/proto/submap.proto" href="submap.html" />
+    <link rel="prev" title="cartographer/mapping/internal/motion_filter.h" href="../internal/motion_filter.html" />
+   
+  <link rel="stylesheet" href="../../../_static/custom.css" type="text/css" />
+  
+
+  
+  
+
+  </head><body>
+  
+
+    <div class="document">
+      <div class="documentwrapper">
+        <div class="bodywrapper">
+          
+
+          <div class="body" role="main">
+            
+  <section id="cartographer-mapping-proto-serialization-proto">
+<h1>cartographer/mapping/proto/serialization.proto<a class="headerlink" href="#cartographer-mapping-proto-serialization-proto" title="Link to this heading">¶</a></h1>
+<section id="overview">
+<h2>Overview<a class="headerlink" href="#overview" title="Link to this heading">¶</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">serialization.proto</span></code> defines the on-disk serialization format for a complete Cartographer map state. The format is a sequence of <code class="docutils literal notranslate"><span class="pre">SerializedData</span></code> messages (one per record, framed by the reader/writer), each carrying exactly one piece of the saved state: the pose graph, trajectory builder options, submaps, nodes, per-trajectory sensor data, and trajectory-level metadata. A <code class="docutils literal notranslate"><span class="pre">SerializationHeader</span></code> with a format version starts the stream.</p>
+</section>
+<section id="format-header">
+<h2>Format Header<a class="headerlink" href="#format-header" title="Link to this heading">¶</a></h2>
+<div class="highlight-protobuf notranslate"><div class="highlight"><pre><span></span><span class="c1">// Header of the serialization format. At the moment it only contains the</span>
+<span class="c1">// version of the format.</span>
+<span class="kd">message</span><span class="w"> </span><span class="nc">SerializationHeader</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kt">uint32</span><span class="w"> </span><span class="na">format_version</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+</section>
+<section id="serializeddata-the-record-type">
+<h2>SerializedData (the record type)<a class="headerlink" href="#serializeddata-the-record-type" title="Link to this heading">¶</a></h2>
+<div class="highlight-protobuf notranslate"><div class="highlight"><pre><span></span><span class="kd">message</span><span class="w"> </span><span class="nc">SerializedData</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">oneof</span><span class="w"> </span><span class="n">data</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">PoseGraph</span><span class="w"> </span><span class="na">pose_graph</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+<span class="w">    </span><span class="n">AllTrajectoryBuilderOptions</span><span class="w"> </span><span class="na">all_trajectory_builder_options</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">2</span><span class="p">;</span>
+<span class="w">    </span><span class="n">Submap</span><span class="w"> </span><span class="na">submap</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">3</span><span class="p">;</span>
+<span class="w">    </span><span class="n">Node</span><span class="w"> </span><span class="na">node</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">4</span><span class="p">;</span>
+<span class="w">    </span><span class="n">TrajectoryData</span><span class="w"> </span><span class="na">trajectory_data</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">5</span><span class="p">;</span>
+<span class="w">    </span><span class="n">ImuData</span><span class="w"> </span><span class="na">imu_data</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">6</span><span class="p">;</span>
+<span class="w">    </span><span class="n">OdometryData</span><span class="w"> </span><span class="na">odometry_data</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">7</span><span class="p">;</span>
+<span class="w">    </span><span class="n">FixedFramePoseData</span><span class="w"> </span><span class="na">fixed_frame_pose_data</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">8</span><span class="p">;</span>
+<span class="w">    </span><span class="n">LandmarkData</span><span class="w"> </span><span class="na">landmark_data</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">9</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Field</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Purpose</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">pose_graph</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">PoseGraph</span></code></p></td>
+<td><p>Global pose graph: constraints, trajectories, landmark poses</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">all_trajectory_builder_options</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">AllTrajectoryBuilderOptions</span></code></p></td>
+<td><p>Configuration of every trajectory builder</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">submap</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">Submap</span></code></p></td>
+<td><p>A serialized submap with its ID and grid data</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">node</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">Node</span></code></p></td>
+<td><p>A serialized trajectory node with its ID and constant data</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">trajectory_data</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">TrajectoryData</span></code></p></td>
+<td><p>Per-trajectory metadata (gravity, IMU calibration, fixed-frame origin)</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">imu_data</span></code> / <code class="docutils literal notranslate"><span class="pre">odometry_data</span></code> / <code class="docutils literal notranslate"><span class="pre">fixed_frame_pose_data</span></code> / <code class="docutils literal notranslate"><span class="pre">landmark_data</span></code></p></td>
+<td><p>per-type</p></td>
+<td><p>Raw sensor data tagged with a trajectory ID</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="referenced-messages">
+<h2>Referenced Messages<a class="headerlink" href="#referenced-messages" title="Link to this heading">¶</a></h2>
+<section id="submap-wraps-a-submap-with-its-id">
+<h3>Submap (wraps a submap with its ID)<a class="headerlink" href="#submap-wraps-a-submap-with-its-id" title="Link to this heading">¶</a></h3>
+<div class="highlight-protobuf notranslate"><div class="highlight"><pre><span></span><span class="kd">message</span><span class="w"> </span><span class="nc">Submap</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">SubmapId</span><span class="w"> </span><span class="na">submap_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+<span class="w">  </span><span class="n">Submap2D</span><span class="w"> </span><span class="na">submap_2d</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">2</span><span class="p">;</span>
+<span class="w">  </span><span class="n">Submap3D</span><span class="w"> </span><span class="na">submap_3d</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">3</span><span class="p">;</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">SubmapId</span></code> and <code class="docutils literal notranslate"><span class="pre">NodeId</span></code> are defined in <code class="docutils literal notranslate"><span class="pre">pose_graph.proto</span></code>:</p>
+<div class="highlight-protobuf notranslate"><div class="highlight"><pre><span></span><span class="kd">message</span><span class="w"> </span><span class="nc">SubmapId</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="kt">int32</span><span class="w"> </span><span class="na">trajectory_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span><span class="w"> </span><span class="kt">int32</span><span class="w"> </span><span class="na">submap_index</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">2</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
+<span class="kd">message</span><span class="w"> </span><span class="nc">NodeId</span><span class="w">   </span><span class="p">{</span><span class="w"> </span><span class="kt">int32</span><span class="w"> </span><span class="na">trajectory_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span><span class="w"> </span><span class="kt">int32</span><span class="w"> </span><span class="na">node_index</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">2</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
+</pre></div>
+</div>
+<p>The concrete submap payloads (<code class="docutils literal notranslate"><span class="pre">Submap2D</span></code>/<code class="docutils literal notranslate"><span class="pre">Submap3D</span></code>) are defined in <code class="docutils literal notranslate"><span class="pre">submap.proto</span></code>.</p>
+</section>
+<section id="node">
+<h3>Node<a class="headerlink" href="#node" title="Link to this heading">¶</a></h3>
+<div class="highlight-protobuf notranslate"><div class="highlight"><pre><span></span><span class="kd">message</span><span class="w"> </span><span class="nc">Node</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">NodeId</span><span class="w"> </span><span class="na">node_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+<span class="w">  </span><span class="n">TrajectoryNodeData</span><span class="w"> </span><span class="na">node_data</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">5</span><span class="p">;</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">TrajectoryNodeData</span></code> (from <code class="docutils literal notranslate"><span class="pre">trajectory_node_data.proto</span></code>) stores the timestamp, gravity alignment, compressed point clouds (filtered gravity-aligned, high-resolution, low-resolution), the rotational scan matcher histogram, and the local pose.</p>
+</section>
+<section id="per-trajectory-sensor-data">
+<h3>Per-Trajectory Sensor Data<a class="headerlink" href="#per-trajectory-sensor-data" title="Link to this heading">¶</a></h3>
+<div class="highlight-protobuf notranslate"><div class="highlight"><pre><span></span><span class="kd">message</span><span class="w"> </span><span class="nc">ImuData</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kt">int32</span><span class="w"> </span><span class="na">trajectory_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+<span class="w">  </span><span class="n">sensor.proto.ImuData</span><span class="w"> </span><span class="na">imu_data</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">2</span><span class="p">;</span>
+<span class="p">}</span>
+<span class="kd">message</span><span class="w"> </span><span class="nc">OdometryData</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kt">int32</span><span class="w"> </span><span class="na">trajectory_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+<span class="w">  </span><span class="n">sensor.proto.OdometryData</span><span class="w"> </span><span class="na">odometry_data</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">2</span><span class="p">;</span>
+<span class="p">}</span>
+<span class="kd">message</span><span class="w"> </span><span class="nc">FixedFramePoseData</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kt">int32</span><span class="w"> </span><span class="na">trajectory_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+<span class="w">  </span><span class="n">sensor.proto.FixedFramePoseData</span><span class="w"> </span><span class="na">fixed_frame_pose_data</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">2</span><span class="p">;</span>
+<span class="p">}</span>
+<span class="kd">message</span><span class="w"> </span><span class="nc">LandmarkData</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kt">int32</span><span class="w"> </span><span class="na">trajectory_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+<span class="w">  </span><span class="n">sensor.proto.LandmarkData</span><span class="w"> </span><span class="na">landmark_data</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">2</span><span class="p">;</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+</section>
+<section id="trajectorydata">
+<h3>TrajectoryData<a class="headerlink" href="#trajectorydata" title="Link to this heading">¶</a></h3>
+<div class="highlight-protobuf notranslate"><div class="highlight"><pre><span></span><span class="kd">message</span><span class="w"> </span><span class="nc">TrajectoryData</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kt">int32</span><span class="w"> </span><span class="na">trajectory_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+<span class="w">  </span><span class="kt">double</span><span class="w"> </span><span class="na">gravity_constant</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">2</span><span class="p">;</span>
+<span class="w">  </span><span class="n">transform.proto.Quaterniond</span><span class="w"> </span><span class="na">imu_calibration</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">3</span><span class="p">;</span>
+<span class="w">  </span><span class="n">transform.proto.Rigid3d</span><span class="w"> </span><span class="na">fixed_frame_origin_in_map</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">4</span><span class="p">;</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+<p>Holds per-trajectory values needed to resume optimization after loading: the estimated gravity constant, the IMU calibration quaternion, and the transform from the fixed frame into the map.</p>
+</section>
+<section id="localslamresultdata">
+<h3>LocalSlamResultData<a class="headerlink" href="#localslamresultdata" title="Link to this heading">¶</a></h3>
+<div class="highlight-protobuf notranslate"><div class="highlight"><pre><span></span><span class="kd">message</span><span class="w"> </span><span class="nc">LocalSlamResultData</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kt">int64</span><span class="w"> </span><span class="na">timestamp</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+<span class="w">  </span><span class="n">TrajectoryNodeData</span><span class="w"> </span><span class="na">node_data</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">2</span><span class="p">;</span>
+<span class="w">  </span><span class="k">repeated</span><span class="w"> </span><span class="n">Submap</span><span class="w"> </span><span class="na">submaps</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">3</span><span class="p">;</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+<p>Used to carry local SLAM results (a node plus the affected submaps) — the wire format for the local SLAM result callback when the trajectory builder is deserializing.</p>
+</section>
+<section id="posegraph">
+<h3>PoseGraph<a class="headerlink" href="#posegraph" title="Link to this heading">¶</a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">PoseGraph</span></code> (from <code class="docutils literal notranslate"><span class="pre">pose_graph.proto</span></code>) stores the constraints, per-trajectory nodes/submaps, and landmark poses:</p>
+<div class="highlight-protobuf notranslate"><div class="highlight"><pre><span></span><span class="kd">message</span><span class="w"> </span><span class="nc">PoseGraph</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">message</span><span class="w"> </span><span class="nc">Constraint</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">enum</span><span class="w"> </span><span class="n">Tag</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="na">INTRA_SUBMAP</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="na">INTER_SUBMAP</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
+<span class="w">    </span><span class="n">SubmapId</span><span class="w"> </span><span class="na">submap_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+<span class="w">    </span><span class="n">NodeId</span><span class="w"> </span><span class="na">node_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">2</span><span class="p">;</span>
+<span class="w">    </span><span class="n">transform.proto.Rigid3d</span><span class="w"> </span><span class="na">relative_pose</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">3</span><span class="p">;</span>
+<span class="w">    </span><span class="kt">double</span><span class="w"> </span><span class="na">translation_weight</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">6</span><span class="p">;</span>
+<span class="w">    </span><span class="kt">double</span><span class="w"> </span><span class="na">rotation_weight</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">7</span><span class="p">;</span>
+<span class="w">    </span><span class="n">Tag</span><span class="w"> </span><span class="na">tag</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">5</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="kd">message</span><span class="w"> </span><span class="nc">LandmarkPose</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kt">string</span><span class="w"> </span><span class="na">landmark_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+<span class="w">    </span><span class="n">transform.proto.Rigid3d</span><span class="w"> </span><span class="na">global_pose</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">2</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">repeated</span><span class="w"> </span><span class="n">Constraint</span><span class="w"> </span><span class="na">constraint</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">2</span><span class="p">;</span>
+<span class="w">  </span><span class="k">repeated</span><span class="w"> </span><span class="n">Trajectory</span><span class="w"> </span><span class="na">trajectory</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">4</span><span class="p">;</span>
+<span class="w">  </span><span class="k">repeated</span><span class="w"> </span><span class="n">LandmarkPose</span><span class="w"> </span><span class="na">landmark_poses</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">5</span><span class="p">;</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">Trajectory</span></code> (from <code class="docutils literal notranslate"><span class="pre">trajectory.proto</span></code>) stores a trajectory’s ID, time-ordered nodes (with timestamps and global poses), and submaps (with global poses).</p>
+</section>
+<section id="alltrajectorybuilderoptions">
+<h3>AllTrajectoryBuilderOptions<a class="headerlink" href="#alltrajectorybuilderoptions" title="Link to this heading">¶</a></h3>
+<p>From <code class="docutils literal notranslate"><span class="pre">trajectory_builder_options.proto</span></code>:</p>
+<div class="highlight-protobuf notranslate"><div class="highlight"><pre><span></span><span class="kd">message</span><span class="w"> </span><span class="nc">AllTrajectoryBuilderOptions</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">repeated</span><span class="w"> </span><span class="n">TrajectoryBuilderOptionsWithSensorIds</span><span class="w"> </span><span class="na">options_with_sensor_ids</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+<p>Each <code class="docutils literal notranslate"><span class="pre">TrajectoryBuilderOptionsWithSensorIds</span></code> pairs the expected <code class="docutils literal notranslate"><span class="pre">SensorId</span></code> list with the 2D/3D <code class="docutils literal notranslate"><span class="pre">TrajectoryBuilderOptions</span></code> (including submaps, scan matchers, motion filter, pose extrapolator, and trimmers).</p>
+</section>
+</section>
+<section id="role-in-the-slam-pipeline">
+<h2>Role in the SLAM Pipeline<a class="headerlink" href="#role-in-the-slam-pipeline" title="Link to this heading">¶</a></h2>
+<ul class="simple">
+<li><p><strong>Writing</strong> — <code class="docutils literal notranslate"><span class="pre">MapBuilder::SerializeState</span></code> writes the <code class="docutils literal notranslate"><span class="pre">SerializationHeader</span></code>, then one <code class="docutils literal notranslate"><span class="pre">SerializedData</span></code> per entity (pose graph, options, submaps, nodes, trajectory data, and buffered sensor data).</p></li>
+<li><p><strong>Reading</strong> — <code class="docutils literal notranslate"><span class="pre">MapBuilder::LoadState</span></code> reads records, calls <code class="docutils literal notranslate"><span class="pre">AddTrajectoryForDeserialization</span></code>, and uses <code class="docutils literal notranslate"><span class="pre">InsertTrajectoryNode</span></code>/<code class="docutils literal notranslate"><span class="pre">InsertSubmap</span></code> to restore state, then reruns optimization.</p></li>
+</ul>
+</section>
+<section id="see-also">
+<h2>See Also<a class="headerlink" href="#see-also" title="Link to this heading">¶</a></h2>
+<ul class="simple">
+<li><p><a class="reference internal" href="submap.html"><span class="std std-doc">Submap</span></a> — Submap2D/Submap3D payloads</p></li>
+<li><p><a class="reference internal" href="map_builder_options.html"><span class="std std-doc">MapBuilderOptions</span></a> — Configuration of the writer</p></li>
+<li><p><a class="reference internal" href="../map_builder.html"><span class="std std-doc">MapBuilder</span></a> — SerializeState / LoadState entry points</p></li>
+<li><p>TrajectoryNodeData — Node payload structure (no dedicated page yet)</p></li>
+</ul>
+</section>
+</section>
+
+
+          </div>
+          
+        </div>
+      </div>
+      <div class="sphinxsidebar" role="navigation" aria-label="Main">
+        <div class="sphinxsidebarwrapper">
+<h1 class="logo"><a href="../../../index.html">Project name not set</a></h1>
+
+
+
+
+
+
+
+
+
+<search id="searchbox" style="display: none" role="search">
+    <div class="searchformwrapper">
+    <form class="search" action="../../../search.html" method="get">
+      <input type="text" name="q" aria-labelledby="searchlabel" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Search"/>
+      <input type="submit" value="Go" />
+    </form>
+    </div>
+</search>
+<script>document.getElementById('searchbox').style.display = "block"</script><h3>Navigation</h3>
+<p class="caption" role="heading"><span class="caption-text">Repositories</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="../../overview.html">Cartographer Overview</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../../overview.html#core-architecture">Core Architecture</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../overview.html#configuration-system">Configuration System</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../overview.html#data-flow">Data Flow</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../overview.html#supported-platforms">Supported Platforms</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../overview.html#key-design-principles">Key Design Principles</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../overview.html#cross-references">Cross-References</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="../../overview.html#contents">Contents</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../cartographer_ros/cartographer_ros/overview.html">cartographer_ros</a></li>
+</ul>
+
+<div class="relations">
+<h3>Related Topics</h3>
+<ul>
+  <li><a href="../../../index.html">Documentation overview</a><ul>
+  <li><a href="../../overview.html">Cartographer Overview</a><ul>
+      <li>Previous: <a href="../internal/motion_filter.html" title="previous chapter">cartographer/mapping/internal/motion_filter.h</a></li>
+      <li>Next: <a href="submap.html" title="next chapter">cartographer/mapping/proto/submap.proto</a></li>
+  </ul></li>
+  </ul></li>
+</ul>
+</div>
+
+
+
+
+
+
+
+
+        </div>
+      </div>
+      <div class="clearer"></div>
+    </div>
+    <div class="footer">
+      &#169;.
+      
+      |
+      Powered by <a href="https://www.sphinx-doc.org/">Sphinx 9.1.0</a>
+      &amp; <a href="https://alabaster.readthedocs.io">Alabaster 1.0.0</a>
+      
+      |
+      <a href="../../../_sources/cartographer/mapping/proto/serialization.md.txt"
+          rel="nofollow">Page source</a>
+    </div>
+
+    
+
+    
+  </body>
+</html>
